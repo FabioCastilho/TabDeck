@@ -676,7 +676,7 @@ W.codexbar = W.quotas;
 
 W.sessions = {
   needs: ['work', 'tick'],
-  create(box) {
+  create(box, { o } = {}) {
     const sum = h('span', 'w-sum');
     const list = h('div', 's-list', h('div', 'empty', t('sess.waitingData')));
     box.append(h('div', 'w-head', h('span', 's-label', t('w.sessions')), sum), list);
@@ -686,6 +686,22 @@ W.sessions = {
     // The tool each session comes from: one glyph in the list, a glyph and a name in the details panel.
     const toolIcon = (tool) => tool === 'claude' ? '✳' : tool === 'codex' ? '◎' : tool === 'cursor' ? '◆' : tool === 'opencode' ? '◈' : tool === 'antigravity' ? Q_STYLE.antigravity.logo : tool === 'grok' ? Q_STYLE.grok.logo : tool === 'workbuddy' ? '❖' : tool === 'pi' ? 'π' : tool === 'gentle-shell' ? '❯' : '◎';
     const toolTitle = (tool) => tool === 'claude' ? 'Claude Code' : tool === 'codex' ? 'Codex' : tool === 'cursor' ? 'Cursor' : tool === 'opencode' ? 'OpenCode' : tool === 'antigravity' ? 'Antigravity' : tool === 'grok' ? 'Grok' : tool === 'workbuddy' ? 'WorkBuddy' : tool === 'pi' ? 'Pi' : tool === 'gentle-shell' ? 'Gentle Shell' : 'Codex';
+    // TabDeck: each project gets its own badge — the emoji set for it in the widget's "icons" option
+    // ({ "tabdeck": "📱" }, matched on the folder name without case), or else its initials on a colour taken from
+    // the name, so the same project always looks the same. The tool's glyph sits small in the corner.
+    const projectIcons = Object.fromEntries(Object.entries(o?.icons && typeof o.icons === 'object' ? o.icons : {})
+      .map(([k, v]) => [String(k).toLowerCase(), String(v)]));
+    const projectBadge = (s) => {
+      const key = String(s.project || s.name || '').toLowerCase();
+      const emoji = projectIcons[key];
+      let hash = 0;
+      for (const ch of key) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+      const words = key.split(/[-_.\s]+/).filter(Boolean);
+      const initials = (words.length > 1 ? words[0][0] + words[1][0] : key.slice(0, 2)).toUpperCase() || '?';
+      const badge = h('span', 'pj' + (emoji ? ' emoji' : ''), emoji || initials, h('span', 'tl ' + s.tool, s.tool === 'claude' ? '✻' : toolIcon(s.tool)));
+      badge.style.setProperty('--pj', `hsl(${hash % 360} 55% 42%)`);
+      return badge;
+    };
     const ageText = (since) => Date.now() - since < 60_000 ? 'just now' : shortDur(Date.now() - since) + ' ago';
     // A session's title is the main label and the project folder goes under it: Claude Code sends it only while
     // Settings › Claude Code › "Show session titles on the phone" is on, OpenCode only while "Show OpenCode session
@@ -872,7 +888,7 @@ W.sessions = {
           // status change grows on its own while a busy session keeps working.
           const stale = s.tool === 'workbuddy' && s.recent === false;
           const row = h('button', 'sess ' + s.status + (stale ? ' stale' : ''),
-            h('span', 'st'), h('span', 'tl ' + s.tool, toolIcon(s.tool)),
+            h('span', 'st'), projectBadge(s),
             h('span', 'sess-main', h('span', 'nm', titleOf(s)), h('span', 'sess-meta', [folderOf(s), [s.model, s.effort].filter(Boolean).join(' · ') || statusText(s)].filter(Boolean).join(' · '))),
             h('span', 'ds', shortDur(Date.now() - s.since)),
             stale ? h('span', 'stale-badge', tp('stale')) : null);
