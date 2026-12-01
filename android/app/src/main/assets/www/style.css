@@ -167,9 +167,11 @@ body.dots-hidden #dots { display: none; }
    main.js adds .pb-tight, then only the current page keeps its name and the spacing is tightened. Wide screens and
    the side bar (pb-vertical) are untouched. */
 #dots.pagebar.pb-tight:not(.pb-vertical) { gap: 2px; padding: 3px; }
-#dots.pagebar.pb-tight:not(.pb-vertical) .dot { padding: 0 9px; gap: 5px; max-width: none; }
-#dots.pagebar.pb-tight:not(.pb-vertical) .dot:not(.on) .dot-ic + .dot-nm { display: none; } /* only when an icon stands in front of the name: a page without an icon keeps its name */
-#dots.pagebar.pb-tight:not(.pb-vertical) .dot.on .dot-nm { max-width: none; font-size: 13px; overflow: visible; text-overflow: clip; }
+/* TabDeck: every page keeps its name, small and under its icon, instead of hiding all names but the current one */
+body:not(.pagebar-docked) #dots.pagebar.pb-tight:not(.pb-vertical) { width: calc(100vw - 12px); }
+#dots.pagebar.pb-tight:not(.pb-vertical) .dot { flex: 1 1 0; flex-direction: column; justify-content: center; height: 44px; padding: 3px 2px; gap: 2px; max-width: 110px; }
+#dots.pagebar.pb-tight:not(.pb-vertical) .dot-ic, #dots.pagebar.pb-tight:not(.pb-vertical) .dot-ic svg { font-size: 16px; width: 16px; height: 16px; }
+#dots.pagebar.pb-tight:not(.pb-vertical) .dot-nm { max-width: 100%; font-size: 10.5px; line-height: 1.15; }
 #dots.pagebar.pb-tight:not(.pb-vertical) .page-all, #dots.pagebar.pb-tight:not(.pb-vertical) .page-pause { min-width: 30px; }
 #dots.pagebar .page-all svg, #dots.pagebar .page-pause svg { width: 13px; height: 13px; }
 body.controls-top #dots.pagebar:not(.pb-vertical) { bottom: auto; top: 6px; }
