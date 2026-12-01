@@ -691,6 +691,8 @@ W.sessions = {
     // the name, so the same project always looks the same. The tool's glyph sits small in the corner.
     const projectIcons = Object.fromEntries(Object.entries(o?.icons && typeof o.icons === 'object' ? o.icons : {})
       .map(([k, v]) => [String(k).toLowerCase(), String(v)]));
+    const projectLogos = Object.fromEntries(Object.entries(o?.logos && typeof o.logos === 'object' ? o.logos : {})
+      .map(([k, v]) => [String(k).toLowerCase(), v]));
     const projectBadge = (s) => {
       const key = String(s.project || s.name || '').toLowerCase();
       const emoji = projectIcons[key];
@@ -698,8 +700,17 @@ W.sessions = {
       for (const ch of key) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
       const words = key.split(/[-_.\s]+/).filter(Boolean);
       const initials = (words.length > 1 ? words[0][0] + words[1][0] : key.slice(0, 2)).toUpperCase() || '?';
-      const badge = h('span', 'pj' + (emoji ? ' emoji' : ''), emoji || initials, h('span', 'tl ' + s.tool, s.tool === 'claude' ? '✻' : toolIcon(s.tool)));
+      // a picture from the "logos" option wins: { "pasta": "data:image/…" } or { "pasta": { src, bg, fit: "contain" } }
+      const logo = projectLogos[key];
+      const src = typeof logo === 'string' ? logo : logo?.src;
+      const pic = typeof src === 'string' && /^(data:image\/|https?:\/\/)/.test(src);
+      const badge = h('span', 'pj' + (pic ? ' img' : emoji ? ' emoji' : ''), pic ? null : emoji || initials, h('span', 'tl ' + s.tool, s.tool === 'claude' ? '✻' : toolIcon(s.tool)));
       badge.style.setProperty('--pj', `hsl(${hash % 360} 55% 42%)`);
+      if (pic) {
+        badge.style.backgroundImage = `url("${src.replace(/"/g, '%22')}")`;
+        badge.style.backgroundSize = logo?.fit === 'contain' ? '78%' : 'cover';
+        if (logo?.bg && /^#[0-9a-f]{3,8}$/i.test(logo.bg)) badge.style.backgroundColor = logo.bg;
+      }
       return badge;
     };
     const ageText = (since) => Date.now() - since < 60_000 ? 'just now' : shortDur(Date.now() - since) + ' ago';
