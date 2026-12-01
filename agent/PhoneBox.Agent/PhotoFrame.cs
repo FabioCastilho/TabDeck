@@ -505,14 +505,21 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
         bmp.Save(ms, codec, ps);
         return ms.ToArray();
 #else
-        if (!OperatingSystem.IsMacOS()) return null;
+        // TabDeck: on Linux, vipsthumbnail (libvips) or ImageMagick does the scaling that sips does on macOS
+        string? tool = OperatingSystem.IsMacOS() ? "/usr/bin/sips"
+            : new[] { "/usr/bin/vipsthumbnail", "/usr/bin/magick" }.FirstOrDefault(File.Exists);
+        if (tool is null) return null;
         // sips keeps the EXIF orientation, which the WebView honours; its output isn't read, so it isn't redirected
         var tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "phonebox-photo-" + Guid.NewGuid().ToString("N") + ".jpg");
         try
         {
-            var psi = new ProcessStartInfo("/usr/bin/sips") { UseShellExecute = false };
-            foreach (var a in new[] { "-Z", LongEdge.ToString(System.Globalization.CultureInfo.InvariantCulture), "-s", "format", "jpeg", "-s", "formatOptions", "85", path, "--out", tmp })
-                psi.ArgumentList.Add(a);
+            var psi = new ProcessStartInfo(tool) { UseShellExecute = false };
+            var edge = LongEdge.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            // vipsthumbnail and magick turn the pixels upright themselves (-auto-orient) and drop the EXIF orientation
+            var args = tool.EndsWith("sips") ? new[] { "-Z", edge, "-s", "format", "jpeg", "-s", "formatOptions", "85", path, "--out", tmp }
+                : tool.EndsWith("vipsthumbnail") ? new[] { path, "--size", edge + "x" + edge, "-o", tmp + "[Q=85,strip]" }
+                : new[] { path, "-auto-orient", "-resize", edge + "x" + edge + ">", "-strip", "-quality", "85", tmp };
+            foreach (var a in args) psi.ArgumentList.Add(a);
             using var p = Process.Start(psi);
             if (p is null) return null;
             // killed when the request goes away or after 20 s, so an abandoned conversion doesn't hold the queue
