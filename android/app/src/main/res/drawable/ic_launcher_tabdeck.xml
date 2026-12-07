@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TabDeck: um tablet deitado com a grade de botões do painel (ícone próprio, no lugar do do PhoneBox). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M33,34h42a6,6 0,0 1,6,6v28a6,6 0,0 1,-6,6h-42a6,6 0,0 1,-6,-6v-28a6,6 0,0 1,6,-6z" android:strokeWidth="3" android:strokeColor="#E8ECF1" android:fillColor="#00000000" />
+    <path android:pathData="M35.5,41h6.0a2.5,2.5 0,0 1,2.5,2.5v6.0a2.5,2.5 0,0 1,-2.5,2.5h-6.0a2.5,2.5 0,0 1,-2.5,-2.5v-6.0a2.5,2.5 0,0 1,2.5,-2.5z" android:fillColor="#2DD4BF" />
+    <path android:pathData="M51.0,41h6.0a2.5,2.5 0,0 1,2.5,2.5v6.0a2.5,2.5 0,0 1,-2.5,2.5h-6.0a2.5,2.5 0,0 1,-2.5,-2.5v-6.0a2.5,2.5 0,0 1,2.5,-2.5z" android:fillColor="#A78BFA" />
+    <path android:pathData="M66.5,41h6.0a2.5,2.5 0,0 1,2.5,2.5v6.0a2.5,2.5 0,0 1,-2.5,2.5h-6.0a2.5,2.5 0,0 1,-2.5,-2.5v-6.0a2.5,2.5 0,0 1,2.5,-2.5z" android:fillColor="#F59E0B" />
+    <path android:pathData="M35.5,56h6.0a2.5,2.5 0,0 1,2.5,2.5v6.0a2.5,2.5 0,0 1,-2.5,2.5h-6.0a2.5,2.5 0,0 1,-2.5,-2.5v-6.0a2.5,2.5 0,0 1,2.5,-2.5z" android:fillColor="#76B900" />
+    <path android:pathData="M51.0,56h6.0a2.5,2.5 0,0 1,2.5,2.5v6.0a2.5,2.5 0,0 1,-2.5,2.5h-6.0a2.5,2.5 0,0 1,-2.5,-2.5v-6.0a2.5,2.5 0,0 1,2.5,-2.5z" android:fillColor="#F472B6" />
+    <path android:pathData="M66.5,56h6.0a2.5,2.5 0,0 1,2.5,2.5v6.0a2.5,2.5 0,0 1,-2.5,2.5h-6.0a2.5,2.5 0,0 1,-2.5,-2.5v-6.0a2.5,2.5 0,0 1,2.5,-2.5z" android:fillColor="#2DD4BF" />
+</vector>

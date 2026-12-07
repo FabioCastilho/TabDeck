@@ -57,7 +57,9 @@ fi
 echo "==> Building the agent ($rid)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-dotnet publish "$root/agent/PhoneBox.Agent" -c Release -f net10.0 -r "$rid" --self-contained false -o "$tmp" --nologo -v q
+# TabDeck: self-contained by default (the .NET runtime travels with the agent), so a system update of .NET
+# (Arch moved 10 -> 11 on 2026-12-07) cannot break it. PHONEBOX_SELF_CONTAINED=false for the old way.
+dotnet publish "$root/agent/PhoneBox.Agent" -c Release -f net10.0 -r "$rid" --self-contained "${PHONEBOX_SELF_CONTAINED:-true}" -o "$tmp" --nologo -v q
 app="$("$tmp/PhoneBoxAgent" --print-install-dir)"
 
 systemd_quote() {

@@ -12,7 +12,7 @@ public sealed class SessionLockMonitor(ConfigStore cfg, AdbReverse adb, ILogger<
         {
             try
             {
-                if (cfg.Get().Display.FollowComputerLock && OperatingSystem.IsMacOS())
+                if (cfg.Get().Display.FollowComputerLock && SessionLock.Supported)
                 {
                     var available = await adb.SyncSessionAsync(ct);
                     if (!available && !warned)
