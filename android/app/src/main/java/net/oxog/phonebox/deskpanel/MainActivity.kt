@@ -668,7 +668,12 @@ class MainActivity : Activity(), SensorEventListener {
      */
     private fun fromPanel(req: WebResourceRequest): Boolean =
         req.requestHeaders.keys.any { it.equals(PANEL_HEADER, ignoreCase = true) } ||
-            (req.method == "GET" && req.url.path in READ_ONLY_IMAGES)
+            (req.method == "GET" && isReadOnlyImage(req.url.path))
+
+    /** TabDeck: the pictures of a Custom HTML widget's add-on (/api/addons/<addon>/<file>, the Clawd mascot's sprite
+     *  sheets) are read-only GETs too; the agent serves only pictures and JSON from its own addons folder. */
+    private fun isAddonFile(path: String?) = path != null && path.startsWith(ADDONS_PREFIX) && !path.contains("..")
+    private fun isReadOnlyImage(path: String?) = path in READ_ONLY_IMAGES || isAddonFile(path)
 
     private fun proxy(req: WebResourceRequest): WebResourceResponse {
         val path = req.url.encodedPath!!.removePrefix("/agent")
@@ -685,7 +690,10 @@ class MainActivity : Activity(), SensorEventListener {
         // panel header, so they get a sandbox even if the agent sends none.
         val headers = NO_STORE.toMutableMap()
         r.headers.forEach { (name, value) -> if (name.lowercase() in PASSED_HEADERS) headers[name] = value }
-        if (req.url.path in READ_ONLY_IMAGES) {
+        // an add-on's picture is the same bytes for good under its address (the widget puts their hash in ?v=): the agent's
+        // Cache-Control goes along, so a sprite sheet is fetched once and not again at each change of animation
+        if (isAddonFile(req.url.path)) r.headers.forEach { (name, value) -> if (name.equals("Cache-Control", ignoreCase = true)) { headers.remove("Cache-Control"); headers[name] = value } }
+        if (isReadOnlyImage(req.url.path)) {
             if (headers.keys.none { it.equals("Content-Security-Policy", ignoreCase = true) })
                 headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
             if (headers.keys.none { it.equals("X-Content-Type-Options", ignoreCase = true) })
@@ -1374,6 +1382,7 @@ class MainActivity : Activity(), SensorEventListener {
         private const val FD_CENSUS_KEY = "fd-census"
         private val READ_ONLY_IMAGES = setOf("/agent/api/art", "/agent/api/controls/radio-logo", "/agent/api/apps/icon", "/agent/api/discord/img", "/agent/api/shortcuts/icon",
             "/agent/api/steam/cover", "/agent/api/wallpaper")
+        private const val ADDONS_PREFIX = "/agent/api/addons/"
         private val PASSED_HEADERS = setOf("content-security-policy", "x-content-type-options")
         private val DOCUMENT_TYPES = setOf("text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml")
         private fun FORBIDDEN() = WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", NO_STORE, java.io.ByteArrayInputStream(ByteArray(0)))

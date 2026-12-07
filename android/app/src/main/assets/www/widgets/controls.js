@@ -690,12 +690,16 @@ function mixerView(box,options){
 
 function listening(box, key) {
   const state = h('div', 'deck-caption', t('w.listeningOff')); let ctl = null, context = null, next = 0, check = 0;
-  const stop = () => { ctl?.abort(); ctl = null; context?.close(); context = null; clearInterval(check); toggle.textContent = t('w.listen'); state.textContent = t('w.listeningOff'); };
+  // TabDeck: a round button with the headphones icon, centred in the widget, that glows while listening
+  box.classList.add('deck-listen');
+  const label = h('span', 'deck-listen-label', t('w.listen'));
+  const show = (on) => { label.textContent = t(on ? 'w.stopListening' : 'w.listen'); box.classList.toggle('on', on); };
+  const stop = () => { ctl?.abort(); ctl = null; context?.close(); context = null; clearInterval(check); show(false); state.textContent = t('w.listeningOff'); };
   const toggle = button(t('w.listen'), async () => {
     if (ctl) { stop(); return; }
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || !window.ReadableStream) throw new Error(tp('This WebView does not support live audio'));
-    context = new Audio(); await context.resume(); ctl = new AbortController(); toggle.textContent = t('w.stopListening');
+    context = new Audio(); await context.resume(); ctl = new AbortController(); show(true);
     state.textContent = t('w.listeningOn');
     const own = ctl;
     check = setInterval(() => { const r = box.getBoundingClientRect(); if (document.hidden || r.right <= 0 || r.left >= innerWidth) stop(); }, 250);
@@ -734,6 +738,7 @@ function listening(box, key) {
       finally { if (ctl === own) stop(); }
     })();
   });
+  toggle.classList.add('deck-listen-btn'); toggle.replaceChildren(icon('headphones'), label);
   toggle.disabled = true;
   box.append(toggle, state);
   return { render(data) { toggle.disabled = !data.allowListening; if (!data.allowListening) state.textContent = tp('Enable listening in desktop settings'); }, destroy: stop };
@@ -754,7 +759,8 @@ export function registerDeckWidget(type, title, mode = type) {
       else if (mode === 'inputs' || mode === 'outputs') render = chooser(box, o, mode === 'inputs' ? 'input' : 'output');
       else if (mode === 'sources' || mode === 'plans') render = chooser(box, o, mode === 'sources' ? 'media' : 'plans');
       else if (mode === 'ptt') component = hold(box, o);
-      else if (mode === 'listen') component = listening(box, `${page.id}/${w.id}`);
+      // TabDeck: the Listen button reads well on its own, so it shows a title only when one is typed in its options
+      else if (mode === 'listen') { if (!o.title) heading.remove(); component = listening(box, `${page.id}/${w.id}`); }
       else if (['remote', 'seek', 'modes'].includes(mode)) render = mediaView(box, o, mode, heading);
       else if (mode === 'panic' || mode === 'mics-camera-off') {
         box.append(mode === 'panic' ? button(tp('Mute audio + microphones'), () => deckCommand('panic'))

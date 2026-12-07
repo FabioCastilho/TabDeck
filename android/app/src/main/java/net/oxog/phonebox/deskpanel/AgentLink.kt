@@ -641,7 +641,8 @@ class AgentLink(private val context: Context) {
             return Reply(502, "application/json", ByteArrayInputStream("""{"error":"unexpected response"}""".toByteArray()))
         }
         val body = (if (code >= 400) c.errorStream else c.inputStream) ?: ByteArrayInputStream(ByteArray(0))
-        val headers = listOf("Content-Security-Policy", "X-Content-Type-Options")
+        // Cache-Control: read, but passed on only for add-on pictures (MainActivity.proxy); the rest stays no-store
+        val headers = listOf("Content-Security-Policy", "X-Content-Type-Options", "Cache-Control")
             .mapNotNull { name -> c.getHeaderField(name)?.let { name to it } }.toMap()
         return Reply(code, c.contentType, body, headers)
     }

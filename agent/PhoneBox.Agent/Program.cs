@@ -756,6 +756,22 @@ app.MapGet("/api/photos/{id}/name", (string id, string? widget, HttpRequest req,
     res.Headers.CacheControl = "no-store";
     return Results.Json(new { name = photos.NameOf(id, req.Headers["X-PhoneBox-Device"].ToString(), widget) });
 });
+// TabDeck: pictures for Custom HTML widgets, kept in <config dir>/addons/<addon>/ so a widget's page in the config stays
+// small (the Clawd mascot's sprite sheets, one per skin). Pictures and JSON only, by a plain name: no subfolders, no "..".
+// With ?v= (the generator puts the file's hash there) the answer is kept for good; without it, asked again each time.
+var addonsDir = Path.Combine(configDir, "addons");
+app.MapGet("/api/addons/{addon}/{file}", (string addon, string file, string? v, HttpResponse res) =>
+{
+    if (!System.Text.RegularExpressions.Regex.IsMatch(addon, "^[a-z0-9-]{1,40}$")
+        || !System.Text.RegularExpressions.Regex.IsMatch(file, @"^[A-Za-z0-9_-]{1,80}\.(png|webp|json)$"))
+        return Results.NotFound();
+    var path = Path.Combine(addonsDir, addon, file);
+    if (!File.Exists(path)) return Results.NotFound();
+    res.Headers.CacheControl = string.IsNullOrEmpty(v) ? "no-cache" : "private, max-age=31536000, immutable";
+    res.Headers.XContentTypeOptions = "nosniff";
+    var type = Path.GetExtension(file) switch { ".png" => "image/png", ".webp" => "image/webp", _ => "application/json" };
+    return Results.File(path, type);
+});
 // Camera widget: the latest picture of the camera a widget shows, as a JPEG. Pulling a camera starts with these requests
 // and stops a few seconds after the last one; without a fresh picture the answer is a state, never an older picture.
 // "fresh" is read as text, not bound as a bool: a value the bool binder can't parse ("1") would answer 400 instead
