@@ -2,6 +2,119 @@
 
 ## Unreleased
 
+## 0.10.14 — 2026-12-07
+
+- **Custom notification sounds (#1339, #1355)**: upload MP3, WAV or OGG files in Settings and pick them as notification or chime sounds on the phone panel.
+- **Claude Enterprise spend-limit quotas (#1368)**: show the monthly spend vs. limit and percentage on the Claude quota card when window limits are empty, and show a clear limit-reached state when `spend_limit_reached` is set.
+- **CPU hardware details and GPU memory selection (#1348)**: fix CPU hardware detail reporting and GPU memory selection when multiple GPUs are present.
+- **Android WebView directional focus (#1356)**: disable the system default focus highlight on the panel WebView so directional navigation does not wash out the UI.
+- **Turkish translations (#1362)**: refine Turkish UI and tray strings across the agent and panel.
+
+- **WebView recovery (#1335)**: the panel no longer dies with its WebView renderer. When Android loses that process
+  (a crash, or the low-memory killer), the app replaces the view and loads the panel again instead of being killed with
+  it; the page restores its own night screen, and immersive mode and the standby screen hold are re-applied.
+- Power controls widget: optional **Hibernate** button (hidden by default; Windows only), completing #1308.
+- Mistral Vibe quotas (#1354): add Vibe as a quota provider to the AI quotas, CodexBar, Quota ring and Clock status line widgets, shown with its monthly budget percentage, plan name, reset time and pay-as-you-go flag. PhoneBox reads the Vibe CLI sign-in key (from `MISTRAL_API_KEY` env, `$VIBE_HOME/.env` or the OS keyring entry `ai.mistral.vibe`/`MISTRAL_API_KEY`) and asks `api.mistral.ai` for the plan and budget, only while an enabled page shows Vibe quotas. The key is never refreshed, logged or sent to the phone.
+- **GitHub Copilot CLI Remote Approval**: with Copilot CLI's `permissionRequest` hook running
+  `copilot-cli-bridge.py approve`, a permission request shows on the phone as the usual Allow / Deny card, and the
+  answer goes back to Copilot CLI. A decline, a timeout (120 seconds by default), an unreachable agent or an answer the
+  script cannot read all deny; arguments are redacted before they leave the script. The script reaches the agent over
+  the loopback or, from WSL2 with NAT, over the Wi-Fi port with the webhook key, which can register and read a request
+  but never decide it. See [docs/COPILOT-CLI.md](docs/COPILOT-CLI.md).
+- **WorkBuddy sessions**: a chat is found even when WorkBuddy writes no status file for it. WorkBuddy 5.12 runs its
+  daemon inside the desktop app instead of starting the CLI that maintains `~/.workbuddy/sessions`, so that folder can
+  be days old while chats are being answered, and the phone showed no WorkBuddy row at all — with the task progress
+  and the change summary having nothing to attach to. The agent now also reads the chat transcripts under
+  `~/.workbuddy/projects`, which keep moving, and shows a chat whose transcript was written in the last three hours.
+  A status row that is listed still wins, so a chat is never listed twice. A window at a transcript's
+  end (starting at 64 KiB, growing only while no complete record is in it, up to an 8 MiB tail cap) is
+  decoded into a temporary buffer — the tail's last record can hold message text or tool output, and only
+  the workspace's `cwd` and the file's own name are kept from it; the conversation is never shown, stored
+  or sent — and such a row stays *busy* while the transcript moves, because silence is never taken for a
+  finished turn. Turn off **Show WorkBuddy sessions** to stop it; `PRIVACY.md` names the folder.
+- Website status (#979): sites set in Settings › General › Website status (name and address, optionally an expected
+  status, a word the page must contain and, for a self-signed site, a pinned certificate) are checked by the agent with a
+  plain GET, only while a Website status widget or an enabled **a website is down** rule uses them, every 60 s by default
+  (at least 30 s). No cookies, at most 3 redirects, the certificate always checked. The phone gets the names and results,
+  never the addresses. The widget can hide itself while every site it shows is up. See docs/WEBSITES.md.
+- Phone app updates over Wi-Fi: on a phone that isn't on USB (one whose port only charges, say), the update notice
+  reads "tap to update". A tap gets the new app from the computer over the paired link and hands it to Android's
+  installer, which asks to confirm. The agent serves only the latest release's APK, verified against its SHA256SUMS,
+  only to an older app, and fetches it ahead while an app update is pending. The first time, Android 8 and later ask
+  to allow installs from PhoneBox; a pinned panel says to unpin it first. On USB nothing changes (#1274, #1277, by
+  [robsonbaioco](https://github.com/robsonbaioco)).
+- Page photo background (#1328): a page can have a picture of its own. In Settings › Pages, the photo background's new
+  **Picture** choice is either the Photo frame's pictures, as before, or **A picture for this page**: one JPEG, PNG or
+  WEBP (up to 4 MB) uploaded like the wallpaper. A page without one keeps the
+  wallpaper, and removing a page deletes its picture. The photo background also gets a **Blur** (0–20 px), like the
+  wallpaper's. Nothing new goes online: the pictures stay on the computer and go only to your phone.
+- Power controls widget: choose which of the sleep, restart and shutdown buttons it shows (part of #1308, request by
+  [muditdua](https://github.com/muditdua)).
+- Mistral Vibe approvals on the phone: the agent polls Vibe's local app server and shows open approval callbacks on the phone through the existing approvals card, answered via the same local API (approach B, off by default) (#1314, by [seguinGregory]).
+- Discord: a **Soundboard** tab in the Discord widget's Side by side layout. While you are in a voice channel it lists
+  the sounds Discord lets you play there (Discord's own first, then each server's) as keys with their emoji, and a tap
+  plays one in the call. It needs no new approval in Discord (it uses the voice permission PhoneBox already has), the
+  list is read only while the tab is on screen, and playing needs the widget's Control like mute and deafen; only a
+  sound from the list the agent read plays. Discord's cooldown and Nitro limits stay, with Discord's own message
+  (#922).
+
+## 0.10.13 — 2026-12-05
+
+**New widget:** OctoPrint printer, in the Web & data category: printers run by OctoPrint (OctoPi) on your network,
+with progress, time left, the file and the temperatures. Add it from the page editor's catalog.
+
+- Phone app, for a freeze after about an hour with the computer away (#1291, report by
+  [heysosa18](https://github.com/heysosa18)): while the computer can't be reached the panel no longer asks for
+  permission prompts every 5 seconds (it asks again once the computer answers, within a few seconds), which halves the connections the
+  app opens while it waits. If the app's main thread stops answering for 20 seconds, it now logs that thread's stack, the
+  page bridge's and its open file descriptors by kind (`adb logcat -s PhoneBox`), and before Android 10, where the
+  descriptor limit is about 1024, the descriptor count is logged from 400 instead of 1000.
+- AI quotas: **OpenCode** can be ticked in Settings › General › AI quotas & CodexBar. Its quota comes through CodexBar
+  (`codexbar usage --provider opencode`); the agent's settings check used to drop `opencode` from the shared list, so a
+  quotas widget following it showed "No quota providers enabled" (#1295, report by [sunmaxim](https://github.com/sunmaxim)).
+- AI sessions: **Mistral Vibe** sessions can be shown on the widget next to Claude Code, Codex, Grok and the others,
+  behind Settings › General › Vibe sessions (off by default; titles behind a switch of their own). The agent reads each
+  recent session's `listing-summary.json` (or `meta.json`) and lock file under `~/.vibe/logs/session` and keeps only the
+  session id, its times, the project folder, status, model, effort and token counters, plus the title while titles are
+  shared; the preview text and the journals are never kept or sent (#1296, by
+  [seguinGregory](https://github.com/seguinGregory)).
+- Sounds: a chime that plays after a quiet spell (a session finished, a permission prompt, a notification, a timer)
+  is no longer lost on slower phones. The panel lets its audio output sleep between chimes, and a phone can need
+  0.3–0.4 s after waking it before anything is heard; the tones now wait until it has woken and start 0.4 s later.
+  A wake that takes over 3 s drops the chime rather than ringing late (#1279, by [lshegll](https://github.com/lshegll)).
+- Night screen and AOD: the Wake button (shown while the computer can't be reached) wears the night screen's dim
+  colours instead of a bright pill, and drifts with the night clock when pixel shift is on, so it doesn't mark an OLED
+  screen over a night. It stays there to wake the computer (#1275, report by
+  [KaMilkshine233](https://github.com/KaMilkshine233)).
+- White theme: in the calendar, today's date on a Saturday or Sunday is readable again (light on the dark pill),
+  instead of grey on it.
+- **Discord** widget: the voice channels of a server open on screen (unfolded in the list, or chosen in Side by side)
+  show how many people are in them, not only favourites, and the server's 🔊 total counts them too. The panel names
+  the open servers (ids only) and the agent reads their channels for 30 s after the last call, at most 10 servers,
+  within the same 20 reads every 10 s as the favourites; only the counts reach the phone, and nothing is stored
+  (#1163, #1280, by [HighWolf](https://github.com/HighWolf)).
+- Wallpaper: a phone that starts before it can reach the computer (on Wi-Fi, often) shows the wallpaper once it can,
+  instead of a black background until the picture is changed. The panel loads the picture first, draws it once it
+  arrived, and tries again after 5 seconds, then later each time, up to every 5 minutes (#1266, report by
+  [xPach0](https://github.com/xPach0)).
+- **OctoPrint printer** widget (Web & data): printers run by OctoPrint, such as OctoPi on a Raspberry Pi, with the
+  state, progress, time left and finish time, the file and the temperatures, on the Klipper printer card. Up to four
+  printers in Settings › General › OctoPrint printers, on the local network only, each with an API key that never
+  reaches the phone. The agent only reads `/api/job` and `/api/printer`, every 5 seconds and only while a widget on an
+  enabled page shows the printer; it sends no command. Off by default, with a PRIVACY row and docs/OCTOPRINT.md
+  (#1264, #1265, by [yasinuruturk](https://github.com/yasinuruturk)).
+- Settings › Display › Theme: **Instrument**, a theme that makes the panel look like desk equipment: warm graphite
+  surfaces and cream text without glow, muted ink colours for the metrics with signal orange for what needs attention,
+  key caps with the shortcut's colour along the edge, and gauges that settle like a needle (no motion with reduced
+  motion on). With the accent left at the default teal it uses signal orange; a chosen accent is kept. The other themes
+  are unchanged (#1260, by [MarcozVD](https://github.com/MarcozVD)).
+- Settings › Display › Theme: **Terminal**, an old green-phosphor terminal: monospace type with a soft glow (JetBrains
+  Mono, VT323 and Share Tech Mono, bundled under the SIL Open Font License), static scanlines and a vignette, square
+  cards with corner ticks, segmented "loading" bars, `>` `$` `./` prompts and a blinking cursor after the date. The
+  metrics get their own phosphor shades, and status colours keep their meaning: amber for warnings, red for errors and
+  waiting sessions. Reduced motion stops the blinking and drops the scanlines; e-ink drops the scanlines, vignette and
+  glow. With the accent left at the default teal it uses phosphor green; a chosen accent is kept (finishes #1268, by
+  [DheerajPiduru52](https://github.com/DheerajPiduru52)).
 - **Checklist** widget: the items can be edited on the phone. The ✎ next to the count opens an editor with the list:
   tap an item to rename it, ✕ removes it, and the field at the bottom adds one. Each change is saved on the computer at
   once, through a narrow endpoint that changes only that widget's items, so every phone and Settings show the same
