@@ -490,6 +490,9 @@ const ICONS = {
   'volume-1': 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z|M16 9a5 5 0 0 1 0 6',
 };
 ICONS.power = 'M12 2v10|M18.4 6.6a9 9 0 1 1-12.77.04'; // TabDeck: the power symbol, for a shortcut drawn with ⏻ (Android has no glyph for it)
+// TabDeck: line icons for emojis the stock set leaves as colour emoji. satellite is Lucide's; clawd is drawn here.
+ICONS.satellite = 'M13 7 9 3 5 7l4 4|m17 11 4 4-4 4-4-4|m8 12 4 4 6-6-4-4Z|m16 8 3-3|M9 21a6 6 0 0 0-6-6';
+ICONS.clawd = 'M5 7h14v9H5z|M2 10h3|M19 10h3|M7 16v3|M10 16v3|M14 16v3|M17 16v3|M9 10v2|M15 10v2';
 
 // Lucide shapes with several elements are stored as one path per element, joined with '|'.
 export function icon(name, cls = '') {
@@ -506,7 +509,7 @@ export function icon(name, cls = '') {
    translations still hold emoji as plain text; every place that shows one goes through emo()/rich(),
    so the panel draws the same line icons everywhere and unknown characters (a custom emoji or text) stay as typed. */
 const EMOJI_ICON = { '🏠': 'house', '☀': 'sun', '🌙': 'moon', '🌤': 'cloud-sun', '⛅': 'cloud-sun', '☁': 'cloudy', '🌫': 'cloud-fog', '🌦': 'cloud-sun-rain', '🌧': 'cloud-rain', '🌨': 'cloud-snow', '❄': 'snowflake', '⛈': 'cloud-lightning', '🌡': 'thermometer', '📱': 'smartphone', '⚡': 'zap', '📹': 'video', '🎙': 'mic', '📶': 'signal', '🎛': 'sliders-horizontal', '💬': 'message-square', '🔋': 'battery', '⏭': 'skip-forward', '⏮': 'skip-back', '⏯': 'play', '🔤': 'type', '🕒': 'clock', '🎵': 'music', '📈': 'trending-up', '⏲': 'timer', '⏱': 'timer', '📊': 'chart-column', '💾': 'hard-drive', '🎮': 'gamepad-2', '✳': 'asterisk', '🤖': 'bot', '🐙': 'github', '⚙': 'settings', '🔘': 'circle-dot', '🌍': 'globe', '🌐': 'globe', '📅': 'calendar', '🍅': 'timer', '⏳': 'hourglass', '📝': 'notebook-pen', '💻': 'laptop', '📡': 'radio-tower', '📬': 'mailbox', '🕰': 'alarm-clock', '📆': 'calendar-days', '🔢': 'hash', '🫁': 'wind', '✅': 'circle-check', '🔥': 'flame', '🎯': 'target', '🔊': 'volume-2', '🌅': 'sunrise', '🍃': 'leaf', '📰': 'newspaper', '🗞': 'newspaper', '🖼': 'image', '💱': 'arrow-left-right', '🪙': 'coins', '🖥': 'monitor', '🎧': 'headphones', '🖱': 'mouse', '⌨': 'keyboard', '🖊': 'pen', '🔇': 'volume-x', '🔕': 'bell-off', '📞': 'phone', '💡': 'lightbulb', '🔌': 'plug', '🌀': 'fan', '🪟': 'app-window', '📜': 'scroll-text', '🎬': 'clapperboard', '🧑': 'user', '🧹': 'brush', '📷': 'camera', '💧': 'droplet', '🚪': 'door-open', '🏃': 'footprints', '🧍': 'person-standing', '🫧': 'cloudy', '🔒': 'lock', '📳': 'vibrate', '🔓': 'lock-open', '⚠': 'warn', '🔴': 'radio', '🕙': 'clock-10', '👀': 'eye', '❌': 'circle-x', '⏸': 'pause', '🔔': 'bell', '📧': 'mail', '🧮': 'calculator', '✂': 'scissors', '🚀': 'rocket', '🐳': 'container', '🧪': 'flask-conical', '🛠': 'wrench', '📦': 'package', '⭐': 'star', '🦊': 'cat', '📁': 'folder', '📺': 'tv', '🚿': 'shower-head', '🛋': 'sofa', '🛏': 'bed', '🍳': 'egg-fried', '☕': 'coffee', '🌱': 'sprout', '🪴': 'flower-2', '🚗': 'car', '🧺': 'washing-machine', '🖨': 'printer', '📻': 'radio', '➕': 'plus', '⬆': 'arrow-up', '◻': 'square', '👋': 'hand', '🧭': 'compass', '🗓': 'calendar-range', '🏖': 'umbrella', '🧩': 'puzzle', '🗂': 'folders', '🎚': 'sliders-vertical', '🔉': 'volume-1', '⏩': 'fast-forward', '🔀': 'shuffle', '📂': 'folder-open', '📽': 'projector', '🎶': 'music-2', '🎹': 'piano', '🎨': 'palette', '🗑': 'trash-2' };
-EMOJI_ICON['⏻'] = 'power'; // TabDeck: see ICONS.power
+EMOJI_ICON['⏻'] = 'power'; EMOJI_ICON['🦀'] = 'clawd'; EMOJI_ICON['🛰'] = 'satellite'; EMOJI_ICON['🎥'] = 'video'; // TabDeck: see ICONS.power
 // A mapped emoji only counts when it stands alone: not part of a longer sequence (skin tone, joined with U+200D, or a combining mark: keycap, either variation selector); a selector that is not ours to take must not be given back.
 // No lookbehind for the preceding U+200D: Safari before 16.4 (iOS 15 and older iPads) rejects it and the module
 // fails to load. rich() skips a match that follows U+200D instead, which is the same rule.
@@ -1421,6 +1424,8 @@ export const Q_STYLE = {
   ollama: { color: '#a5b4fc', light: '#4338ca', logo: '◉' },
   vibe: { color: '#9b59b6', light: '#6c3483', logo: '◇' },
 };
+// TabDeck: Claude's mark as the ✻ glyph: Android draws ✳ as a green emoji
+Q_STYLE.claude.logo = '✻';
 
 export function fmtReset(ts) {
   if (!ts) return '';
