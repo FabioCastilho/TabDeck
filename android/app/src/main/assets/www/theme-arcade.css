@@ -1,0 +1,183 @@
+/* TabDeck: Arcade theme (Settings › Display › Theme), 8-bit like the Clawd mascot. Square cards with a thick dark
+   outline, a hard drop shadow and a one-pixel bevel; pixel numerals (Press Start 2P) for the clock and the readings,
+   VT323 for text. Not part of PhoneBox: kept in its own file so merges from upstream stay simple.
+   Same rules as the other theme files: selectors on <html> (widgets read the metric colours from it), Chromium 83. */
+
+@font-face { font-family: "TD Pixel"; src: url("fonts/PressStart2P-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "TD Pixel Text"; src: url("fonts/VT323-Regular.ttf") format("truetype"); font-display: swap; }
+
+html[data-theme="arcade"] {
+  --bg: #14121f;
+  --card-rgb: 38, 33, 58;
+  --card-alpha: 1;
+  --card: #26213a;
+  --card-hi: #3a3357;
+  --line: #0c0a14;
+  --text: #f4f0e6;
+  --muted: #bdb4d1;
+  --dim: #8a809f;
+  --cpu: #3ee08f;
+  --gpu: #ffcc33;
+  --ram: #ff6b95;
+  --swap: #c78bff;
+  --net: #ff9f43;
+  --up: #5fb8ff;
+  --ok: #3ee08f;
+  --warn: #ffcc33;
+  --err: #ff5555;
+  --info: #5fb8ff;
+  --ambient: 255, 204, 51;
+  --ink: #0c0a14;
+  --bevel-hi: #3a3357;
+  --bevel-lo: #1c1830;
+  --px-raised: 6px 6px 0 var(--ink), inset 4px 4px 0 var(--bevel-hi), inset -4px -4px 0 var(--bevel-lo);
+  --px-raised-sm: 4px 4px 0 var(--ink);
+}
+
+/* the page: a fine dot grid, no ambient glow */
+html[data-theme="arcade"] body { background: radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 8px 8px, var(--bg); }
+html[data-theme="arcade"] body::before { display: none; }
+/* room for the hard shadows */
+html[data-theme="arcade"] .grid { gap: 14px; }
+
+/* ---------- type ---------- */
+html[data-theme="arcade"] .w,
+html[data-theme="arcade"] .w.has-widget-font,
+html[data-theme="arcade"] button,
+html[data-theme="arcade"] input,
+html[data-theme="arcade"] textarea,
+html[data-theme="arcade"] select,
+html[data-theme="arcade"] #dots {
+  font-family: "TD Pixel Text", monospace;
+  font-variant-ligatures: none;
+}
+html[data-theme="arcade"] .w-title {
+  font-family: "TD Pixel", monospace;
+  font-weight: 400;
+  font-size: 9px;
+  letter-spacing: .05em;
+  line-height: 1.4;
+}
+html[data-theme="arcade"] .clock {
+  font-family: "TD Pixel", monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-inline-start: 0;
+  color: var(--gpu);
+  text-shadow: .06em .06em 0 var(--ink);
+  /* the pixel numerals are twice as wide as the stock ones */
+  font-size: calc(var(--tf, .6) * 13vw);
+}
+@supports (font-size: 1cqh) {
+  html[data-theme="arcade"] .clock { font-size: min(calc(var(--tf, .6) * 60cqh), 16cqw); }
+}
+html[data-theme="arcade"] .clock .colon { opacity: 1; }
+html[data-theme="arcade"] .clock .colon.dim { opacity: .35; }
+html[data-theme="arcade"] .clock .sec,
+html[data-theme="arcade"] .clock .ap { font-family: "TD Pixel", monospace; font-size: .28em; text-shadow: none; }
+html[data-theme="arcade"] .t-val b,
+html[data-theme="arcade"] .q-pct { font-family: "TD Pixel", monospace; font-weight: 400; letter-spacing: 0; }
+html[data-theme="arcade"] .t-val b { font-size: clamp(14px, 24cqh, 34px); }
+html[data-theme="arcade"] .q-pct { font-size: min(10cqh, 24px); }
+
+/* ---------- cards: square, outlined, with a hard shadow and a bevel ---------- */
+html[data-theme="arcade"] .card:not([data-widget-surface="glass"]):not([data-widget-surface="borderless"]):not(.w-shortcuts):not(.w-processes):not(.w-quotas):not(.bare-html) {
+  background: var(--tile-card, var(--card));
+  background-image: none;
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--px-raised);
+}
+html[data-theme="arcade"] body:not(.no-shadows):not(.e-ink) .w[data-widget-shadow="true"]:not([data-widget-surface="glass"]):not([data-widget-surface="borderless"]) {
+  box-shadow: var(--px-raised) !important;
+}
+html[data-theme="arcade"] .q-card,
+html[data-theme="arcade"] .proc,
+html[data-theme="arcade"] .sess {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--px-raised-sm);
+}
+
+/* ---------- shortcut keys: pixel buttons that drop into their shadow when pressed ---------- */
+html[data-theme="arcade"] .key {
+  border-radius: 0;
+  border: 4px solid var(--ink);
+  background: color-mix(in srgb, var(--k) 30%, var(--card));
+  box-shadow: var(--px-raised-sm), inset 3px 3px 0 rgba(255, 255, 255, .12);
+  transition: none;
+}
+html[data-theme="arcade"] .key:active { transform: translate(4px, 4px); filter: none; box-shadow: none; }
+html[data-theme="arcade"] .key::after,
+html[data-theme="arcade"] .key .k-icon.k-icon-img img { border-radius: 0; }
+html[data-theme="arcade"] .key .k-label { font-size: 1.15em; }
+html[data-theme="arcade"] .key.toggle::before { border-radius: 0; }
+
+/* ---------- buttons and chips in the widgets ---------- */
+html[data-theme="arcade"] .chip,
+html[data-theme="arcade"] .chip-btn,
+html[data-theme="arcade"] .pb,
+html[data-theme="arcade"] .nv-btn,
+html[data-theme="arcade"] .mini-btn,
+html[data-theme="arcade"] .ha-tile,
+html[data-theme="arcade"] .ap-tile,
+html[data-theme="arcade"] .deck-button,
+html[data-theme="arcade"] .deck-hold,
+html[data-theme="arcade"] .obs-pill,
+html[data-theme="arcade"] .obs-sc {
+  border-radius: 0;
+  border: 3px solid var(--ink);
+  box-shadow: var(--px-raised-sm);
+}
+html[data-theme="arcade"] .chip:active,
+html[data-theme="arcade"] .pb:active,
+html[data-theme="arcade"] .ha-tile:active,
+html[data-theme="arcade"] .ap-tile:active,
+html[data-theme="arcade"] .deck-button:active { transform: translate(4px, 4px); box-shadow: none; }
+html[data-theme="arcade"] .ic.play,
+html[data-theme="arcade"] .pb.main {
+  border-radius: 0;
+  background: var(--cpu);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: var(--px-raised-sm);
+}
+
+/* ---------- tracks and dials: square ends ---------- */
+html[data-theme="arcade"] .bar::before,
+html[data-theme="arcade"] .track,
+html[data-theme="arcade"] .track i,
+html[data-theme="arcade"] .fill,
+html[data-theme="arcade"] .vb,
+html[data-theme="arcade"] .p-bar,
+html[data-theme="arcade"] .seg,
+html[data-theme="arcade"] .deck-meter { border-radius: 0; }
+html[data-theme="arcade"] .fill::after { border-radius: 0; }
+html[data-theme="arcade"] .g-dial .bg,
+html[data-theme="arcade"] .q-dial .bg { stroke: var(--card-hi); }
+html[data-theme="arcade"] .g-dial .fg,
+html[data-theme="arcade"] .q-dial .fg { stroke-linecap: butt; filter: none; }
+
+/* ---------- page bar: a pixel strip, the current page in yellow ---------- */
+html[data-theme="arcade"] #dots.pagebar {
+  background: var(--card);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--px-raised-sm);
+}
+html[data-theme="arcade"] #dots.pagebar .dot { border-radius: 0; }
+html[data-theme="arcade"] #dots.pagebar .dot-nm { font-size: 17px; font-weight: 400; }
+html[data-theme="arcade"] #dots.pagebar .dot.on { background: var(--gpu); color: var(--ink); }
+
+/* ---------- permission prompt ---------- */
+html[data-theme="arcade"] .ap-card { border-radius: 0; border: 4px solid var(--ink); box-shadow: var(--px-raised); }
+html[data-theme="arcade"] .ap-btn { border-radius: 0; }
+
+/* ---------- Disable shadows / e-ink ---------- */
+html[data-theme="arcade"] body.no-shadows .card,
+html[data-theme="arcade"] body.no-shadows .key { box-shadow: none; }
+html[data-theme="arcade"] body.e-ink .card,
+html[data-theme="arcade"] body.e-ink .key { box-shadow: none !important; }
+
+/* media cover: square, outlined like the cards */
+html[data-theme="arcade"] .art-wrap { border-radius: 0; border: 3px solid var(--ink); box-shadow: var(--px-raised-sm); }
