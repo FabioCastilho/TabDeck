@@ -1,0 +1,19 @@
+/* TabDeck: see tabdeck-media.js */
+
+/* a video's thumbnail: a 16:9 frame (the same height as the square one, wider) */
+.w-media.td-art-wide .art-wrap { aspect-ratio: 16 / 9; }
+
+/* the cover, very faint, behind the whole card */
+.w-media.td-art-bg { position: relative; isolation: isolate; }
+.w-media.td-art-bg::before {
+  content: "";
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--td-art) center / cover no-repeat;
+  opacity: .14;
+  filter: blur(6px) saturate(1.2);
+}
+body.e-ink .w-media.td-art-bg::before { display: none; }
