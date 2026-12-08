@@ -281,7 +281,7 @@ public sealed partial class QuotaMonitor
 
     /// <summary>
     /// Reads <c>gdbus</c>'s answer to <c>SearchItems</c>, <c>([objectpath '/…/1'], @ao [])</c>: true when the first
-    /// list (the unlocked items) has one in the <c>login</c> collection, the one agy reads, else null.
+    /// list (the unlocked items) has one in the default collection agy reads (<c>login</c>, or <c>kdewallet</c> on KDE), else null.
     /// </summary>
     internal static bool? UnlockedSecretServiceItem(string output)
     {
@@ -289,7 +289,10 @@ public sealed partial class QuotaMonitor
         if (!text.StartsWith('(')) return null;
         var end = text.IndexOf(']');
         if (end < 0) return null;
-        return text[..end].Contains("'/org/freedesktop/secrets/collection/login/", StringComparison.Ordinal) ? true : null;
+        var unlocked = text[..end];
+        // TabDeck: KDE Wallet's default collection is "kdewallet", where agy keeps its sign-in on KDE Plasma
+        return unlocked.Contains("'/org/freedesktop/secrets/collection/login/", StringComparison.Ordinal)
+            || unlocked.Contains("'/org/freedesktop/secrets/collection/kdewallet/", StringComparison.Ordinal) ? true : null;
     }
 
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
