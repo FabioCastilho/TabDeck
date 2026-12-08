@@ -14,13 +14,16 @@ namespace PhoneBox.Agent;
 /// computer's clock — not the phone's. Null for tools that report no feed freshness.</param>
 /// <param name="Activity">What a Claude Code session is doing now, from its hooks (<see cref="AiActivity"/>): reading,
 /// searching, working, testing, thinking, or for a few seconds tests_ok, tests_fail or error. Null for other tools.</param>
+/// <param name="ActivityId">With a result in <paramref name="Activity"/>, a mark that tells one result from the next (only
+/// compared for equality, never read as a time). Null otherwise.</param>
 public sealed record AgentSession(string Id, string Tool, string Name, string Project, string Status,
     string? WaitingFor, long Since, long StartedAt, int? Pid = null,
     string? Model = null, string? Effort = null, long? TotalTokens = null, long? InputTokens = null,
     long? OutputTokens = null, long? CachedInputTokens = null, long? ReasoningTokens = null,
     long? LastInputTokens = null, long? ContextWindow = null, long? TurnStartedAt = null,
     string? Outcome = null, string? LastTool = null, string? Title = null,
-    long? Heartbeat = null, bool? Recent = null, string? Activity = null);
+    long? Heartbeat = null, bool? Recent = null, string? Activity = null,
+    long? ActivityId = null);
 
 /// <summary>
 /// Watches running AI coding sessions (local and read-only):
