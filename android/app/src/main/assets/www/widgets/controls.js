@@ -714,7 +714,7 @@ function listening(box, key) {
   // TabDeck: a round button with the headphones icon, centred in the widget, that glows while listening
   box.classList.add('deck-listen');
   const label = h('span', 'deck-listen-label', t('w.listen'));
-  const show = (on) => { label.textContent = t(on ? 'w.stopListening' : 'w.listen'); box.classList.toggle('on', on); };
+  const show = (on) => { label.textContent = t(on ? 'w.stopListening' : 'w.listen'); box.classList.toggle('on', on); document.body.classList.toggle('pb-listening', on); };
   const stop = () => { ctl?.abort(); ctl = null; context?.close(); context = null; clearInterval(check); show(false); state.textContent = t('w.listeningOff'); };
   const toggle = button(t('w.listen'), async () => {
     if (ctl) { stop(); return; }

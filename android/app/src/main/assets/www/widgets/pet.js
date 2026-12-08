@@ -5,6 +5,7 @@ import { W } from '../registry.js';
 import { D, I18n, approvals, curPage, eInk, gpusOf, haptic, idle, media, pages, playSound, quotaProviders } from '../main.js';
 import { babbles, petMood, petOptions, readSignals } from './pet-mood.js';
 import { babblePlan, playPlan, touchPlan } from './pet-voice.js';
+import { spritePet } from './pet-sprites.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -68,13 +69,18 @@ function closedPath(pts) {
 }
 
 /** What the panel knows right now, in the shape readSignals() takes. Every part may be missing. */
-function rawSignals(opts) {
+export function rawSignals(opts) {
   const pc = D.state?.pc;
   const temps = gpusOf(D.state).map((g) => g?.temp).filter((v) => typeof v === 'number');
-  let quotaMax = null;
-  if (opts.reactQuota) for (const p of quotaProviders()) for (const l of p?.limits || []) if (typeof l?.percent === 'number') quotaMax = Math.max(quotaMax ?? 0, l.percent);
+  let quotaMax = null, quotaTop = null;
+  if (opts.reactQuota) for (const p of quotaProviders()) for (const l of p?.limits || []) if (typeof l?.percent === 'number' && l.percent > (quotaMax ?? -1)) {
+    quotaMax = l.percent;
+    quotaTop = { name: p.name || p.id, label: l.label || '', percent: l.percent }; // which quota, for the caption
+  }
+  const voz = D.push?.['clawd-voz']?.data?.value; // TabDeck: Claude Voz taking dictation
   return {
     sessions: D.work ? D.work.sessions || [] : undefined,
+    activity: D.push?.['ai-activity'], // Claude Code's hooks, see pet-activity.js
     approvalPending: approvals.length > 0,
     cpu: pc?.cpu,
     ram: pc?.ramTotalGb ? (pc.ramUsedGb / pc.ramTotalGb) * 100 : undefined,
@@ -82,6 +88,10 @@ function rawSignals(opts) {
     prs: D.work?.github ? D.work.github.myPrs || [] : undefined,
     musicPlaying: media?.playing === true,
     quotaMax,
+    quotaTop,
+    // the Listen widget playing the computer's sound on this screen
+    listening: document.body.classList.contains('pb-listening') ? 'pc'
+      : voz && voz !== '0' && voz !== 'false' ? 'voice' : null, // TabDeck
   };
 }
 
@@ -89,6 +99,8 @@ W.pet = {
   needs: ['tick', 'state'],
   create(box, { o, page, w, at }) {
     const opts = petOptions(o);
+    // a character from PNG frames instead of the slime (pet-sprites.js)
+    if (typeof o.sprites === 'string' && o.sprites.trim()) return spritePet(box, { o, page, opts, rawSignals });
     const body = HEX.test(o.color || '') ? o.color : '#4ade80';
     const ink = HEX.test(o.eyeColor || '') ? o.eyeColor : '#111111';
     const lips = HEX.test(o.mouthColor || '') ? o.mouthColor : '#111111';
@@ -354,6 +366,7 @@ W.pet = {
 
     const needs = ['tick', 'state'];
     if (opts.reactAi || opts.reactCi) needs.push('work');
+    needs.push('push'); // Claude Code's activity (pet-activity.js)
     // quotas makes the panel load them; media makes the agent read the players while the pet is on screen
     if (opts.reactQuota) needs.push('quotas');
     if (opts.reactMusic) needs.push('media');

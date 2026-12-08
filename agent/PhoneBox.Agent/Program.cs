@@ -797,7 +797,7 @@ var addonsDir = Path.Combine(configDir, "addons");
 app.MapGet("/api/addons/{addon}/{file}", (string addon, string file, string? v, HttpResponse res) =>
 {
     if (!System.Text.RegularExpressions.Regex.IsMatch(addon, "^[a-z0-9-]{1,40}$")
-        || !System.Text.RegularExpressions.Regex.IsMatch(file, @"^[A-Za-z0-9_-]{1,80}\.(png|webp|json)$"))
+        || !System.Text.RegularExpressions.Regex.IsMatch(file, @"^[A-Za-z0-9_!-]{1,80}\.(png|webp|json)$"))
         return Results.NotFound();
     var path = Path.Combine(addonsDir, addon, file);
     if (!File.Exists(path)) return Results.NotFound();
@@ -1271,6 +1271,8 @@ app.MapPost(ClaudeHook.ContinuedEndpoint, async (HttpRequest req, ApprovalStore 
     catch (JsonException) { }
     return Results.Text("");
 });
+app.MapAiActivity(); // Claude Code's tool calls, for the Pet widget
+app.MapPetSprites(configDir); // the Pet widget's characters from PNG frames
 app.MapGet("/api/claude/hook", (ConfigStore cfg) =>
 {
     // full paths are fine here: this endpoint answers the settings page on this computer only
