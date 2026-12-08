@@ -1,8 +1,19 @@
 'use strict';
-// PhoneBox interface translations for the Pet widget: its catalog text and option labels.
+// PhoneBox interface translations for the Pet widget: its catalog text, option labels, panel captions and the
+// Settings › AI row for its Claude Code hook.
 // Loads after locale-zz-night.js and uses its deep merge. See docs/DEVELOPMENT.md for the locale checks.
 window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData || {}, {
+  "en": {
+    "strings": {
+      "s.pet.hook": "Pet widget",
+      "s.pet.hookHint": "Lets the Pet widget react to what Claude Code does (reading, editing, running tests…). Claude Code then runs one short extra command for each tool it uses; the agent reads it on this computer only to pick that state and keeps nothing of it. Off until you install it."
+    }
+  },
   "tr": {
+    "strings": {
+      "s.pet.hook": "Evcil hayvan bileşeni",
+      "s.pet.hookHint": "Evcil hayvan bileşeninin Claude Code'un ne yaptığına (okuma, düzenleme, test çalıştırma…) tepki vermesini sağlar. Claude Code kullandığı her araç için kısa bir ek komut çalıştırır; ajan bunu yalnızca bu bilgisayarda o durumu seçmek için okur ve hiçbir şeyini saklamaz. Kurana kadar kapalıdır."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Karakter: config.json'un yanındaki pets klasöründe PNG kareleri olan bir klasör (boş = balçık)",
       "Show what it is doing (characters)": "Ne yaptığını göster (karakterler)",
@@ -40,6 +51,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "de": {
+    "strings": {
+      "s.pet.hook": "Haustier-Widget",
+      "s.pet.hookHint": "Lässt das Haustier-Widget darauf reagieren, was Claude Code tut (lesen, bearbeiten, Tests ausführen…). Claude Code führt dann für jedes verwendete Werkzeug einen kurzen zusätzlichen Befehl aus; der Agent liest ihn nur auf diesem Computer, um diesen Zustand zu wählen, und speichert nichts davon. Aus, bis du ihn installierst."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Figur: ein Ordner mit PNG-Einzelbildern im Ordner pets neben config.json (leer = der Schleim)",
       "Show what it is doing (characters)": "Zeigen, was sie gerade tut (Figuren)",
@@ -77,6 +92,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "fr": {
+    "strings": {
+      "s.pet.hook": "Widget Animal",
+      "s.pet.hookHint": "Permet au widget Animal de réagir à ce que fait Claude Code (lecture, modification, exécution des tests…). Claude Code exécute alors une courte commande supplémentaire pour chaque outil utilisé ; l'agent la lit uniquement sur cet ordinateur pour choisir cet état et n'en garde rien. Désactivé tant que vous ne l'installez pas."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personnage : un dossier d'images PNG dans le dossier pets à côté de config.json (vide = le slime)",
       "Show what it is doing (characters)": "Afficher ce qu'il fait (personnages)",
@@ -114,6 +133,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "es": {
+    "strings": {
+      "s.pet.hook": "Widget Mascota",
+      "s.pet.hookHint": "Permite que el widget Mascota reaccione a lo que hace Claude Code (leer, editar, ejecutar pruebas…). Claude Code ejecuta entonces un breve comando adicional por cada herramienta que usa; el agente lo lee solo en este ordenador para elegir ese estado y no guarda nada. Desactivado hasta que lo instales."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personaje: una carpeta de fotogramas PNG en la carpeta pets junto a config.json (vacío = el slime)",
       "Show what it is doing (characters)": "Mostrar lo que está haciendo (personajes)",
@@ -151,6 +174,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "it": {
+    "strings": {
+      "s.pet.hook": "Widget Animaletto",
+      "s.pet.hookHint": "Permette al widget Animaletto di reagire a ciò che fa Claude Code (lettura, modifica, esecuzione dei test…). Claude Code esegue allora un breve comando in più per ogni strumento che usa; l'agente lo legge solo su questo computer per scegliere quello stato e non ne conserva nulla. Disattivato finché non lo installi."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personaggio: una cartella di fotogrammi PNG nella cartella pets accanto a config.json (vuoto = lo slime)",
       "Show what it is doing (characters)": "Mostra cosa sta facendo (personaggi)",
@@ -188,6 +215,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "pt": {
+    "strings": {
+      "s.pet.hook": "Widget Mascote",
+      "s.pet.hookHint": "Deixa o widget Mascote reagir ao que o Claude Code faz (ler, editar, correr testes…). O Claude Code passa a correr um pequeno comando extra por cada ferramenta que usa; o agente lê-o só neste computador para escolher esse estado e não guarda nada dele. Desligado até o instalar."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personagem: uma pasta de fotogramas PNG na pasta pets junto ao config.json (vazio = a geleia)",
       "Show what it is doing (characters)": "Mostrar o que está a fazer (personagens)",
@@ -225,6 +256,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "pt-BR": {
+    "strings": {
+      "s.pet.hook": "Widget Mascote",
+      "s.pet.hookHint": "Deixa o widget Mascote reagir ao que o Claude Code faz (ler, editar, rodar testes…). O Claude Code passa a rodar um pequeno comando extra para cada ferramenta que usa; o agente o lê só neste computador para escolher esse estado e não guarda nada dele. Desligado até você instalar."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personagem: uma pasta de quadros PNG na pasta pets ao lado do config.json (vazio = a geleia)",
       "Show what it is doing (characters)": "Mostrar o que está fazendo (personagens)",
@@ -262,6 +297,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "ro": {
+    "strings": {
+      "s.pet.hook": "Widget Animal de companie",
+      "s.pet.hookHint": "Permite widgetului Animal de companie să reacționeze la ce face Claude Code (citire, editare, rulare de teste…). Claude Code rulează atunci o scurtă comandă în plus pentru fiecare unealtă folosită; agentul o citește doar pe acest computer ca să aleagă acea stare și nu păstrează nimic din ea. Oprit până îl instalezi."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personaj: un dosar cu cadre PNG în dosarul pets de lângă config.json (gol = slime-ul)",
       "Show what it is doing (characters)": "Arată ce face (personaje)",
@@ -299,6 +338,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "nl": {
+    "strings": {
+      "s.pet.hook": "Huisdier-widget",
+      "s.pet.hookHint": "Laat de Huisdier-widget reageren op wat Claude Code doet (lezen, bewerken, tests draaien…). Claude Code voert dan voor elk gebruikt hulpmiddel een kort extra commando uit; de agent leest het alleen op deze computer om die toestand te kiezen en bewaart er niets van. Uit tot je het installeert."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Personage: een map met PNG-frames in de map pets naast config.json (leeg = het slijmpje)",
       "Show what it is doing (characters)": "Laten zien wat het doet (personages)",
@@ -336,6 +379,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "pl": {
+    "strings": {
+      "s.pet.hook": "Widżet Zwierzak",
+      "s.pet.hookHint": "Pozwala widżetowi Zwierzak reagować na to, co robi Claude Code (czytanie, edycja, uruchamianie testów…). Claude Code uruchamia wtedy krótkie dodatkowe polecenie dla każdego używanego narzędzia; agent odczytuje je tylko na tym komputerze, by wybrać ten stan, i nic z niego nie zachowuje. Wyłączone, dopóki go nie zainstalujesz."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Postać: folder z klatkami PNG w folderze pets obok config.json (puste = glut)",
       "Show what it is doing (characters)": "Pokazuj, co robi (postacie)",
@@ -373,6 +420,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "ru": {
+    "strings": {
+      "s.pet.hook": "Виджет «Питомец»",
+      "s.pet.hookHint": "Позволяет виджету «Питомец» реагировать на то, что делает Claude Code (читает, редактирует, запускает тесты…). Claude Code тогда выполняет короткую дополнительную команду для каждого используемого инструмента; агент читает её только на этом компьютере, чтобы выбрать это состояние, и ничего из неё не хранит. Выключено, пока вы его не установите."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Персонаж: папка с кадрами PNG в папке pets рядом с config.json (пусто = слизень)",
       "Show what it is doing (characters)": "Показывать, что он делает (персонажи)",
@@ -410,6 +461,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "el": {
+    "strings": {
+      "s.pet.hook": "Γραφικό στοιχείο Κατοικίδιο",
+      "s.pet.hookHint": "Επιτρέπει στο Κατοικίδιο να αντιδρά σε ό,τι κάνει το Claude Code (ανάγνωση, επεξεργασία, εκτέλεση δοκιμών…). Το Claude Code εκτελεί τότε μια σύντομη επιπλέον εντολή για κάθε εργαλείο που χρησιμοποιεί· ο πράκτορας τη διαβάζει μόνο σε αυτόν τον υπολογιστή για να επιλέξει αυτή την κατάσταση και δεν κρατά τίποτα. Ανενεργό μέχρι να το εγκαταστήσετε."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Χαρακτήρας: ένας φάκελος με καρέ PNG στον φάκελο pets δίπλα στο config.json (κενό = το slime)",
       "Show what it is doing (characters)": "Εμφάνιση του τι κάνει (χαρακτήρες)",
@@ -447,6 +502,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "vi": {
+    "strings": {
+      "s.pet.hook": "Tiện ích Thú cưng",
+      "s.pet.hookHint": "Cho tiện ích Thú cưng phản ứng với việc Claude Code đang làm (đọc, sửa, chạy kiểm thử…). Khi đó Claude Code chạy thêm một lệnh ngắn cho mỗi công cụ nó dùng; tác tử chỉ đọc lệnh đó trên máy tính này để chọn trạng thái và không lưu gì. Tắt cho đến khi bạn cài đặt."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Nhân vật: một thư mục khung hình PNG trong thư mục pets cạnh config.json (để trống = con slime)",
       "Show what it is doing (characters)": "Hiện việc nó đang làm (nhân vật)",
@@ -484,6 +543,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "zh": {
+    "strings": {
+      "s.pet.hook": "宠物小组件",
+      "s.pet.hookHint": "让宠物小组件对 Claude Code 正在做的事作出反应（读取、编辑、运行测试……）。此后 Claude Code 每使用一个工具都会多运行一条简短命令；代理只在这台电脑上读取它以选择对应状态，不保存任何内容。安装前保持关闭。"
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "角色：config.json 旁 pets 文件夹中的一个 PNG 帧文件夹（留空 = 史莱姆）",
       "Show what it is doing (characters)": "显示它在做什么（角色）",
@@ -521,6 +584,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "ja": {
+    "strings": {
+      "s.pet.hook": "ペットウィジェット",
+      "s.pet.hookHint": "ペットウィジェットが Claude Code の動作（読み込み、編集、テスト実行など）に反応するようにします。Claude Code はツールを使うたびに短い追加コマンドを実行します。エージェントはこのパソコン上で状態を選ぶためだけにそれを読み、何も保存しません。インストールするまでオフです。"
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "キャラクター：config.json の隣の pets フォルダーにある PNG フレームのフォルダー（空 = スライム）",
       "Show what it is doing (characters)": "何をしているか表示する（キャラクター）",
@@ -558,6 +625,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "ko": {
+    "strings": {
+      "s.pet.hook": "펫 위젯",
+      "s.pet.hookHint": "펫 위젯이 Claude Code가 하는 일(읽기, 편집, 테스트 실행 등)에 반응하게 합니다. 그러면 Claude Code는 도구를 사용할 때마다 짧은 추가 명령을 실행하며, 에이전트는 이 컴퓨터에서 상태를 고르는 데만 그것을 읽고 아무것도 저장하지 않습니다. 설치하기 전까지는 꺼져 있습니다."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "캐릭터: config.json 옆 pets 폴더 안의 PNG 프레임 폴더 (비우면 = 슬라임)",
       "Show what it is doing (characters)": "하고 있는 일 표시 (캐릭터)",
@@ -595,6 +666,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "id": {
+    "strings": {
+      "s.pet.hook": "Widget Peliharaan",
+      "s.pet.hookHint": "Membuat widget Peliharaan bereaksi terhadap apa yang dilakukan Claude Code (membaca, mengedit, menjalankan tes…). Claude Code lalu menjalankan satu perintah tambahan singkat untuk setiap alat yang dipakainya; agen membacanya hanya di komputer ini untuk memilih keadaan itu dan tidak menyimpan apa pun. Mati sampai Anda memasangnya."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Karakter: folder berisi bingkai PNG di folder pets di samping config.json (kosong = slime)",
       "Show what it is doing (characters)": "Tampilkan apa yang sedang dilakukan (karakter)",
@@ -632,6 +707,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "th": {
+    "strings": {
+      "s.pet.hook": "วิดเจ็ตสัตว์เลี้ยง",
+      "s.pet.hookHint": "ให้วิดเจ็ตสัตว์เลี้ยงตอบสนองต่อสิ่งที่ Claude Code กำลังทำ (อ่าน แก้ไข รันการทดสอบ…) จากนั้น Claude Code จะรันคำสั่งสั้น ๆ เพิ่มหนึ่งคำสั่งทุกครั้งที่ใช้เครื่องมือ เอเจนต์อ่านคำสั่งนั้นบนคอมพิวเตอร์เครื่องนี้เพื่อเลือกสถานะเท่านั้นและไม่เก็บอะไรไว้ ปิดอยู่จนกว่าคุณจะติดตั้ง"
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "ตัวละคร: โฟลเดอร์ภาพเฟรม PNG ในโฟลเดอร์ pets ข้าง config.json (ว่าง = สไลม์)",
       "Show what it is doing (characters)": "แสดงสิ่งที่กำลังทำ (ตัวละคร)",
@@ -669,6 +748,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "uk": {
+    "strings": {
+      "s.pet.hook": "Віджет «Улюбленець»",
+      "s.pet.hookHint": "Дає змогу віджету «Улюбленець» реагувати на те, що робить Claude Code (читає, редагує, запускає тести…). Claude Code тоді виконує коротку додаткову команду для кожного інструмента, яким користується; агент читає її лише на цьому комп'ютері, щоб вибрати цей стан, і нічого з неї не зберігає. Вимкнено, доки ви його не встановите."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Персонаж: тека з кадрами PNG у теці pets поруч із config.json (порожньо = слиз)",
       "Show what it is doing (characters)": "Показувати, що він робить (персонажі)",
@@ -706,6 +789,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "hi": {
+    "strings": {
+      "s.pet.hook": "पालतू विजेट",
+      "s.pet.hookHint": "पालतू विजेट को Claude Code के काम (पढ़ना, संपादित करना, टेस्ट चलाना…) पर प्रतिक्रिया देने देता है। तब Claude Code हर इस्तेमाल किए गए टूल के लिए एक छोटा अतिरिक्त कमांड चलाता है; एजेंट उसे केवल इसी कंप्यूटर पर वह स्थिति चुनने के लिए पढ़ता है और कुछ भी सहेजता नहीं। इंस्टॉल करने तक बंद रहता है।"
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "किरदार: config.json के पास pets फ़ोल्डर में PNG फ़्रेम वाला एक फ़ोल्डर (खाली = स्लाइम)",
       "Show what it is doing (characters)": "दिखाएँ कि वह क्या कर रहा है (किरदार)",
@@ -743,6 +830,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "cs": {
+    "strings": {
+      "s.pet.hook": "Widget Mazlíček",
+      "s.pet.hookHint": "Umožní widgetu Mazlíček reagovat na to, co dělá Claude Code (čtení, úpravy, spouštění testů…). Claude Code pak pro každý použitý nástroj spustí krátký příkaz navíc; agent ho čte jen na tomto počítači, aby vybral daný stav, a nic z něj neukládá. Vypnuto, dokud ho nenainstalujete."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "Postava: složka se snímky PNG ve složce pets vedle config.json (prázdné = sliz)",
       "Show what it is doing (characters)": "Ukazovat, co dělá (postavy)",
@@ -780,6 +871,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "ar": {
+    "strings": {
+      "s.pet.hook": "أداة الحيوان الأليف",
+      "s.pet.hookHint": "تتيح لأداة الحيوان الأليف أن تتفاعل مع ما يفعله Claude Code (القراءة، التعديل، تشغيل الاختبارات…). عندها يشغّل Claude Code أمرًا إضافيًا قصيرًا لكل أداة يستخدمها؛ ويقرؤه الوكيل على هذا الكمبيوتر فقط لاختيار تلك الحالة ولا يحتفظ بشيء منه. متوقفة حتى تثبّتها."
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "الشخصية: مجلد بإطارات PNG داخل مجلد pets بجوار config.json (فارغ = الهلام)",
       "Show what it is doing (characters)": "عرض ما تفعله (الشخصيات)",
@@ -817,6 +912,10 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
     }
   },
   "zh-Hant": {
+    "strings": {
+      "s.pet.hook": "寵物小工具",
+      "s.pet.hookHint": "讓寵物小工具對 Claude Code 正在做的事作出反應（讀取、編輯、執行測試……）。之後 Claude Code 每使用一個工具都會多執行一條簡短指令；代理只在這台電腦上讀取它以選擇對應狀態，不保存任何內容。安裝前保持關閉。"
+    },
     "catalog": {
       "Character: a folder of PNG frames in the pets folder next to config.json (empty = the slime)": "角色：config.json 旁 pets 資料夾中的一個 PNG 影格資料夾（留空 = 史萊姆）",
       "Show what it is doing (characters)": "顯示它在做什麼（角色）",
