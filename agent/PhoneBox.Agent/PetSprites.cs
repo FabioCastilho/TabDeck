@@ -97,11 +97,13 @@ public static partial class PetSprites
         var stamp = new StringBuilder();
         PetFile? options = null;
         var byName = new Dictionary<string, PetFile>(StringComparer.Ordinal);
+        var pixels = new Dictionary<string, long>(StringComparer.Ordinal);   // each frame's width x height
         foreach (var f in files.OrderBy(f => f.Name, StringComparer.Ordinal))
         {
             stamp.Append(f.Name).Append(f.Length).Append(f.Stamp).Append('|');
             if (f.Name == "pet.json") { options = f; continue; }
-            if (f.Length > MaxFrameBytes || PngSize(f) is var (fw, fh) && (fw <= 0 || fh <= 0 || fw > MaxSide || fh > MaxSide)) continue;
+            if (f.Length > MaxFrameBytes || PngSize(f) is var size1 && !Fits(size1)) continue;
+            pixels[f.Name] = (long)size1.w * size1.h;
             var m = FrameFile().Match(f.Name);
             byName[f.Name] = f;
             if (!numbers.TryGetValue(m.Groups[1].Value, out var set)) numbers[m.Groups[1].Value] = set = [];
@@ -122,7 +124,10 @@ public static partial class PetSprites
             if (size.w == 0) size = PngSize(byName[$"{anim}_0.png"]);
             double? own = opts is { } o && o.TryGetProperty("anims", out var a) && a.ValueKind == JsonValueKind.Object
                 && a.TryGetProperty(anim, out var x) ? Fps(x, "fps") : null;
-            anims[anim] = new { n, fps = own ?? fps };
+            // the largest frame's pixels: the panel's memory budget counts with it, whatever size the first frame is
+            long px = 0;
+            for (var i = 0; i < n; i++) px = Math.Max(px, pixels[$"{anim}_{i}.png"]);
+            anims[anim] = new { n, fps = own ?? fps, px };
         }
         if (anims.Count == 0) return null;
 
@@ -138,7 +143,9 @@ public static partial class PetSprites
 
     /// <summary>One frame of a character, or null when the name is not a frame of it.</summary>
     internal static PetFile? Frame(string petsDir, string name, string file, Dictionary<string, List<PetFile>>? builtIn = null) =>
-        FrameFile().IsMatch(file) && Files(petsDir, name, builtIn)?.FirstOrDefault(f => f.Name == file) is { } f && f.Length <= MaxFrameBytes ? f : null;
+        FrameFile().IsMatch(file) && Files(petsDir, name, builtIn)?.FirstOrDefault(f => f.Name == file) is { } f
+        // the same checks as the manifest's: a file it leaves out is not served either
+        && f.Length <= MaxFrameBytes && Fits(PngSize(f)) ? f : null;
 
     private static JsonElement? ReadOptions(PetFile? file)
     {
@@ -156,14 +163,19 @@ public static partial class PetSprites
         e is { ValueKind: JsonValueKind.Object } o && o.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number
             && v.GetDouble() is > 0 and <= 60 and var f ? f : null;
 
-    /// <summary>Width and height from a PNG's header (0, 0 when it is not a PNG).</summary>
+    private static bool Fits((int w, int h) s) => s.w > 0 && s.h > 0 && s.w <= MaxSide && s.h <= MaxSide;
+
+    private static ReadOnlySpan<byte> PngStart => [0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 26, 10, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R'];
+
+    /// <summary>Width and height from a PNG's header (0, 0 when it is not a PNG, or too short to hold its header).</summary>
     internal static (int w, int h) PngSize(PetFile file)
     {
         try
         {
             Span<byte> head = stackalloc byte[24];
             using var s = file.Open();
-            if (s.ReadAtLeast(head, 24, throwOnEndOfStream: false) < 24 || head[0] != 0x89 || head[1] != (byte)'P' || head[12] != (byte)'I' || head[13] != (byte)'H') return (0, 0);
+            // the signature, a 13-byte IHDR first, and room for that chunk's CRC: a file cut inside its header is no frame
+            if (file.Length < 33 || s.ReadAtLeast(head, 24, throwOnEndOfStream: false) < 24 || !head[..16].SequenceEqual(PngStart)) return (0, 0);
             return ((int)BinaryPrimitives.ReadUInt32BigEndian(head[16..]), (int)BinaryPrimitives.ReadUInt32BigEndian(head[20..]));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (0, 0); }
