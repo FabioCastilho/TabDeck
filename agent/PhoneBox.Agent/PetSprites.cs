@@ -21,6 +21,8 @@ public static partial class PetSprites
 {
     public const int MaxAnims = 64, MaxFrames = 240;
     private const long MaxFrameBytes = 4 * 1024 * 1024;
+    /// <summary>A frame wider or taller than this is left out: a small PNG can still decode to hundreds of megabytes.</summary>
+    public const int MaxSide = 2048;
     private const string ResourcePrefix = "pets/";
 
     [GeneratedRegex("^[a-z0-9][a-z0-9_-]{0,39}$")]
@@ -98,7 +100,7 @@ public static partial class PetSprites
         {
             stamp.Append(f.Name).Append(f.Length).Append(f.Stamp).Append('|');
             if (f.Name == "pet.json") { options = f; continue; }
-            if (f.Length > MaxFrameBytes) continue;
+            if (f.Length > MaxFrameBytes || PngSize(f) is var (fw, fh) && (fw > MaxSide || fh > MaxSide)) continue;
             var m = FrameFile().Match(f.Name);
             byName[f.Name] = f;
             if (!numbers.TryGetValue(m.Groups[1].Value, out var set)) numbers[m.Groups[1].Value] = set = [];
