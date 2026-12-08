@@ -1,0 +1,63 @@
+{
+ "fps": 6,
+ "anchor": "bottom",
+ "anims": {
+  "wake-up": {
+   "fps": 5.0
+  },
+  "alert": {
+   "fps": 4.0
+  },
+  "celebrate": {
+   "fps": 6.0
+  },
+  "happy": {
+   "fps": 5.0
+  },
+  "idle": {
+   "fps": 4.0
+  },
+  "idle-coffee": {
+   "fps": 3.0
+  },
+  "idle-read": {
+   "fps": 3.0
+  },
+  "idle-wave": {
+   "fps": 5.0
+  },
+  "listening": {
+   "fps": 4.0
+  },
+  "love": {
+   "fps": 4.0
+  },
+  "reading": {
+   "fps": 3.0
+  },
+  "sad": {
+   "fps": 3.0
+  },
+  "searching": {
+   "fps": 3.0
+  },
+  "sleeping": {
+   "fps": 2.0
+  },
+  "surprised": {
+   "fps": 5.0
+  },
+  "testing": {
+   "fps": 4.0
+  },
+  "thinking": {
+   "fps": 3.0
+  },
+  "working": {
+   "fps": 6.0
+  }
+ },
+ "transitions": {
+  "sleeping>*": "wake-up"
+ }
+}

@@ -28,12 +28,15 @@ public sealed class PetSpritesTests : IDisposable
 
     private static JsonElement Json(object o) => JsonSerializer.SerializeToElement(o);
 
+    // the user's folders only: the agent's built-in characters have tests of their own below
+    private static readonly Dictionary<string, List<PetSprites.PetFile>> None = [];
+
     [Fact]
     public void Frames_are_counted_up_to_the_first_gap()
     {
         foreach (var f in new[] { "idle_0.png", "idle_1.png", "idle_2.png", "idle_4.png", "thinking_0.png", "notes.txt", "Idle_0.png", "wave_1.png" })
             Frame("cat", f, 120, 90);
-        var m = Json(PetSprites.Manifest(_dir, "cat")!);
+        var m = Json(PetSprites.Manifest(_dir, "cat", None)!);
         Assert.Equal(3, m.GetProperty("anims").GetProperty("idle").GetProperty("n").GetInt32());
         Assert.Equal(1, m.GetProperty("anims").GetProperty("thinking").GetProperty("n").GetInt32());
         Assert.False(m.GetProperty("anims").TryGetProperty("wave", out _)); // no frame 0
@@ -51,7 +54,7 @@ public sealed class PetSpritesTests : IDisposable
             {"fps": 4, "anchor": "center", "anims": {"listening": {"fps": 8}},
              "transitions": {"idle>listening": "headphones-on", "*>sleeping": "missing"}}
             """);
-        var m = Json(PetSprites.Manifest(_dir, "cat")!);
+        var m = Json(PetSprites.Manifest(_dir, "cat", None)!);
         Assert.Equal(4, m.GetProperty("anims").GetProperty("idle").GetProperty("fps").GetDouble());
         Assert.Equal(8, m.GetProperty("anims").GetProperty("listening").GetProperty("fps").GetDouble());
         Assert.Equal("center", m.GetProperty("anchor").GetString());
@@ -67,7 +70,7 @@ public sealed class PetSpritesTests : IDisposable
         var m = Json(PetSprites.Manifest(_dir, "cat")!);
         Assert.Equal(1, m.GetProperty("anims").GetProperty("idle").GetProperty("n").GetInt32());
         Assert.False(m.GetProperty("anims").TryGetProperty("walk", out _));
-        Assert.Null(PetSprites.FramePath(_dir, "cat", "idle_01.png"));
+        Assert.Null(PetSprites.Frame(_dir, "cat", "idle_01.png", None));
     }
 
     [Fact]
@@ -107,8 +110,8 @@ public sealed class PetSpritesTests : IDisposable
         Frame("cat", "walk_0.png", PetSprites.MaxSide + 1, 8);
         var m = Json(PetSprites.Manifest(_dir, "cat")!);
         Assert.Equal(1, m.GetProperty("anims").GetProperty("idle").GetProperty("n").GetInt32());
-        Assert.Null(PetSprites.FramePath(_dir, "cat", "idle_1.png"));
-        Assert.Null(PetSprites.FramePath(_dir, "cat", "walk_0.png"));
+        Assert.Null(PetSprites.Frame(_dir, "cat", "idle_1.png", None));
+        Assert.Null(PetSprites.Frame(_dir, "cat", "walk_0.png", None));
     }
 
     [Fact]
@@ -145,9 +148,9 @@ public sealed class PetSpritesTests : IDisposable
     public void The_stamp_changes_with_the_frames()
     {
         Frame("cat", "idle_0.png");
-        var before = Json(PetSprites.Manifest(_dir, "cat")!).GetProperty("v").GetString();
+        var before = Json(PetSprites.Manifest(_dir, "cat", None)!).GetProperty("v").GetString();
         Frame("cat", "idle_1.png");
-        Assert.NotEqual(before, Json(PetSprites.Manifest(_dir, "cat")!).GetProperty("v").GetString());
+        Assert.NotEqual(before, Json(PetSprites.Manifest(_dir, "cat", None)!).GetProperty("v").GetString());
     }
 
     [Fact]
@@ -155,13 +158,13 @@ public sealed class PetSpritesTests : IDisposable
     {
         Frame("cat", "idle_0.png");
         File.WriteAllText(Path.Combine(_dir, "secret.png"), "x");
-        Assert.NotNull(PetSprites.FramePath(_dir, "cat", "idle_0.png"));
-        Assert.Null(PetSprites.FramePath(_dir, "cat", "pet.json"));
-        Assert.Null(PetSprites.FramePath(_dir, "..", "secret.png"));
-        Assert.Null(PetSprites.FramePath(_dir, "cat", "../secret.png"));
-        Assert.Null(PetSprites.FramePath(_dir, "Cat", "idle_0.png"));
-        Assert.Null(PetSprites.Manifest(_dir, "../cat"));
-        Assert.Null(PetSprites.Manifest(_dir, "dog"));
+        Assert.NotNull(PetSprites.Frame(_dir, "cat", "idle_0.png", None));
+        Assert.Null(PetSprites.Frame(_dir, "cat", "pet.json", None));
+        Assert.Null(PetSprites.Frame(_dir, "..", "secret.png", None));
+        Assert.Null(PetSprites.Frame(_dir, "cat", "../secret.png", None));
+        Assert.Null(PetSprites.Frame(_dir, "Cat", "idle_0.png", None));
+        Assert.Null(PetSprites.Manifest(_dir, "../cat", None));
+        Assert.Null(PetSprites.Manifest(_dir, "dog", None));
     }
 
     [Fact]
@@ -170,7 +173,33 @@ public sealed class PetSpritesTests : IDisposable
         Frame("cat", "idle_0.png");
         Frame("dog", "readme.png");
         Directory.CreateDirectory(Path.Combine(_dir, "empty"));
-        Assert.Equal(["cat"], PetSprites.List(_dir));
-        Assert.Empty(PetSprites.List(Path.Combine(_dir, "none")));
+        Assert.Equal(["cat"], PetSprites.List(_dir, None));
+        Assert.Empty(PetSprites.List(Path.Combine(_dir, "none"), None));
+    }
+
+    [Fact]
+    public void The_agent_carries_the_polvo_with_every_animation_the_widget_asks_for()
+    {
+        Assert.Contains("polvo", PetSprites.List(_dir));
+        var m = Json(PetSprites.Manifest(_dir, "polvo")!);
+        var anims = m.GetProperty("anims");
+        foreach (var a in new[] { "idle", "thinking", "reading", "searching", "working", "testing", "celebrate", "happy", "sad",
+                     "surprised", "alert", "love", "listening", "sleeping", "wake-up" })
+            Assert.True(anims.TryGetProperty(a, out var x) && x.GetProperty("n").GetInt32() > 0, a);
+        Assert.Equal("wake-up", m.GetProperty("transitions").GetProperty("sleeping>*").GetString());
+        Assert.True(m.GetProperty("w").GetInt32() > 0);
+        var frame = PetSprites.Frame(_dir, "polvo", "idle_0.png");
+        Assert.NotNull(frame);
+        using var s = frame!.Open();
+        Assert.Equal(0x89, s.ReadByte()); // a PNG
+    }
+
+    [Fact]
+    public void A_folder_of_the_users_wins_over_a_built_in_character()
+    {
+        Frame("polvo", "idle_0.png", 10, 10);
+        var m = Json(PetSprites.Manifest(_dir, "polvo")!);
+        Assert.Equal(10, m.GetProperty("w").GetInt32());
+        Assert.False(m.GetProperty("anims").TryGetProperty("thinking", out _));
     }
 }

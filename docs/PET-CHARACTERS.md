@@ -4,6 +4,12 @@ The **Pet** widget draws a slime by default. It can draw a character of your own
 on the computer. Nothing has to be built or installed: the agent reads the folder, and the widget shows the animation
 that fits what is going on.
 
+## Built-in: Polvo
+
+PhoneBox comes with one character: type `polvo` in the widget's **Character** option for a cyberpunk octopus who works
+late at night (pixel art, public domain: see `agent/PhoneBox.Agent/pets/polvo/CREDITS.md`). A folder of your own named
+`polvo` takes its place.
+
 ## The folder
 
 Put one folder per character in the `pets` folder next to `config.json`:
