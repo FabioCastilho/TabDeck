@@ -158,8 +158,9 @@ public static class Lan
         || path == "/api/lyrics" || path == "/api/wallpaper" || path == "/api/llamaswap"
         // TabDeck: pictures for Custom HTML widgets (the Clawd mascot), read-only from <config dir>/addons
         || path.StartsWithSegments("/api/addons")
-        // the Pet widget's characters: the list of folders, a character's frame list and its PNG frames (read-only, <config dir>/pets)
-        || path.StartsWithSegments("/api/pets")
+        // the Pet widget's characters: a character's frame list and its PNG frames (read-only, <config dir>/pets); the
+        // list of characters (/api/pets itself) stays local
+        || (path.StartsWithSegments("/api/pets") && path != "/api/pets" && path != "/api/pets/")
         // the MQTT widget: the connection's state, the time of its last message and a kind of error, nothing else (never the
         // broker, the user name or a topic), and its actions, sent by id (the topics and payloads are set on this computer;
         // the agent runs an action only for a widget that lists it with its control option on). The values come through the

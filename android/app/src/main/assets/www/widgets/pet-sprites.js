@@ -71,7 +71,10 @@ export function spritePet(box, { o, page, opts, rawSignals }) {
     Promise.all(Array.from({ length: m.n }, (_, i) => fetch(url(i), { headers: PANEL_HEADERS })
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
       .then((b) => (window.createImageBitmap ? createImageBitmap(b) : new Promise((ok, no) => {
-        const img = new Image(); img.onload = () => ok(img); img.onerror = no; img.src = URL.createObjectURL(b);
+        const img = new Image(), src = URL.createObjectURL(b);
+        img.onload = () => { URL.revokeObjectURL(src); ok(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(src); no(e); };
+        img.src = src;
       })))))
       .then((list) => { if (loaded.get(a) === e) { e.frames = list; schedule(0); } else for (const f of list) f.close?.(); },
         () => { if (loaded.get(a) === e) loaded.delete(a); });   // asked again next time
@@ -182,7 +185,7 @@ export function spritePet(box, { o, page, opts, rawSignals }) {
   }).catch(() => { failed = true; tx.textContent = tp('Character not found: {name}').replace('{name}', name); });
   load();
 
-  const needs = ['tick', 'state', 'push'];
+  const needs = ['tick', 'state'];
   if (opts.reactAi || opts.reactCi) needs.push('work');
   if (opts.reactQuota) needs.push('quotas');
   if (opts.reactMusic) needs.push('media');

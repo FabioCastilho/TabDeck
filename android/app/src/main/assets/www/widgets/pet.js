@@ -80,7 +80,6 @@ export function rawSignals(opts) {
   const voz = D.push?.['clawd-voz']?.data?.value; // TabDeck: Claude Voz taking dictation
   return {
     sessions: D.work ? D.work.sessions || [] : undefined,
-    activity: D.push?.['ai-activity'], // Claude Code's hooks, see pet-activity.js
     approvalPending: approvals.length > 0,
     cpu: pc?.cpu,
     ram: pc?.ramTotalGb ? (pc.ramUsedGb / pc.ramTotalGb) * 100 : undefined,
@@ -366,7 +365,7 @@ W.pet = {
 
     const needs = ['tick', 'state'];
     if (opts.reactAi || opts.reactCi) needs.push('work');
-    needs.push('push'); // Claude Code's activity (pet-activity.js)
+    needs.push('push'); // TabDeck: the clawd-voz push (the mascot's dictation)
     // quotas makes the panel load them; media makes the agent read the players while the pet is on screen
     if (opts.reactQuota) needs.push('quotas');
     if (opts.reactMusic) needs.push('media');

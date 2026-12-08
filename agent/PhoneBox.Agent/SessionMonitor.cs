@@ -12,13 +12,15 @@ namespace PhoneBox.Agent;
 /// tools that report no heartbeat, so a stale badge keyed on this never fires for them.</param>
 /// <param name="Recent">Whether the tool's own feed (WorkBuddy's heartbeat) is fresh, judged on this
 /// computer's clock — not the phone's. Null for tools that report no feed freshness.</param>
+/// <param name="Activity">What a Claude Code session is doing now, from its hooks (<see cref="AiActivity"/>): reading,
+/// searching, working, testing, thinking, or for a few seconds tests_ok, tests_fail or error. Null for other tools.</param>
 public sealed record AgentSession(string Id, string Tool, string Name, string Project, string Status,
     string? WaitingFor, long Since, long StartedAt, int? Pid = null,
     string? Model = null, string? Effort = null, long? TotalTokens = null, long? InputTokens = null,
     long? OutputTokens = null, long? CachedInputTokens = null, long? ReasoningTokens = null,
     long? LastInputTokens = null, long? ContextWindow = null, long? TurnStartedAt = null,
     string? Outcome = null, string? LastTool = null, string? Title = null,
-    long? Heartbeat = null, bool? Recent = null);
+    long? Heartbeat = null, bool? Recent = null, string? Activity = null);
 
 /// <summary>
 /// Watches running AI coding sessions (local and read-only):
@@ -1263,7 +1265,7 @@ public static class WorkFeed
     {
         // one published read for both the rows and the progress keyed by them: two Snapshot() calls could answer
         // across a refresh, and a progress entry would then name a row this frame does not carry
-        var rows = sessions.Snapshot();
+        var rows = AiActivity.Annotate(sessions.Snapshot(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); // the Pet: what Claude Code does
         return new
         {
             sessions = rows,

@@ -27,7 +27,8 @@ public static partial class PetSprites
     private static partial Regex PetName();
 
     // animation names are lower case with dashes; the frame number follows the last underscore
-    [GeneratedRegex(@"^([a-z0-9][a-z0-9-]{0,39})_(\d{1,3})\.png$")]
+    // (no leading zeros: the panel asks for idle_1.png, never idle_01.png)
+    [GeneratedRegex(@"^([a-z0-9][a-z0-9-]{0,39})_(0|[1-9]\d{0,2})\.png$")]
     private static partial Regex FrameFile();
 
     /// <summary>One file of a character: its name, size, a stamp that changes with it, and how to read it.</summary>
@@ -100,11 +101,7 @@ public static partial class PetSprites
             if (f.Length > MaxFrameBytes) continue;
             var m = FrameFile().Match(f.Name);
             byName[f.Name] = f;
-            if (!numbers.TryGetValue(m.Groups[1].Value, out var set))
-            {
-                if (numbers.Count >= MaxAnims) continue;
-                numbers[m.Groups[1].Value] = set = [];
-            }
+            if (!numbers.TryGetValue(m.Groups[1].Value, out var set)) numbers[m.Groups[1].Value] = set = [];
             set.Add(int.Parse(m.Groups[2].Value));
         }
 
@@ -112,8 +109,10 @@ public static partial class PetSprites
         double fps = Fps(opts, "fps") ?? 6;
         var anims = new SortedDictionary<string, object>(StringComparer.Ordinal);
         (int w, int h) size = (0, 0);
-        foreach (var (anim, set) in numbers)
+        // the cap counts animations that have frames from 0, in name order, so stray files cannot push a real one out
+        foreach (var (anim, set) in numbers.OrderBy(kv => kv.Key, StringComparer.Ordinal))
         {
+            if (anims.Count >= MaxAnims) break;
             var n = 0;
             while (n < MaxFrames && set.Contains(n)) n++;
             if (n == 0) continue;

@@ -64,6 +64,35 @@ public sealed class PetSpritesTests : IDisposable
     }
 
     [Fact]
+    public void Padded_frame_numbers_are_not_frames()
+    {
+        Frame("cat", "idle_0.png"); Frame("cat", "idle_01.png"); Frame("cat", "walk_00.png");
+        var m = Json(PetSprites.Manifest(_dir, "cat")!);
+        Assert.Equal(1, m.GetProperty("anims").GetProperty("idle").GetProperty("n").GetInt32());
+        Assert.False(m.GetProperty("anims").TryGetProperty("walk", out _));
+        Assert.Null(PetSprites.Frame(_dir, "cat", "idle_01.png", None));
+    }
+
+    [Fact]
+    public void Stray_files_do_not_push_a_real_animation_out()
+    {
+        for (var i = 0; i < PetSprites.MaxAnims + 5; i++) Frame("cat", $"a{i:D3}_1.png");   // no frame 0: not animations
+        Frame("cat", "idle_0.png");
+        var anims = Json(PetSprites.Manifest(_dir, "cat")!).GetProperty("anims");
+        Assert.True(anims.TryGetProperty("idle", out _));
+    }
+
+    [Fact]
+    public void A_bad_anchor_in_pet_json_falls_back_to_the_bottom()
+    {
+        Frame("cat", "idle_0.png");
+        File.WriteAllText(Path.Combine(_dir, "cat", "pet.json"), """{"anchor": false, "fps": "fast"}""");
+        var m = Json(PetSprites.Manifest(_dir, "cat")!);
+        Assert.Equal("bottom", m.GetProperty("anchor").GetString());
+        Assert.Equal(6, m.GetProperty("fps").GetDouble());
+    }
+
+    [Fact]
     public void The_stamp_changes_with_the_frames()
     {
         Frame("cat", "idle_0.png");
