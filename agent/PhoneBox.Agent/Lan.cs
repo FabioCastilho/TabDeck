@@ -158,6 +158,8 @@ public static class Lan
         || path == "/api/lyrics" || path == "/api/wallpaper" || path == "/api/llamaswap"
         // TabDeck: pictures for Custom HTML widgets (the Clawd mascot), read-only from <config dir>/addons
         || path.StartsWithSegments("/api/addons")
+        // TabDeck: the PC's video in the tablet's media card (TabletVideo.cs); its picture comes over the cable only
+        || path.StartsWithSegments("/api/tabdeck/video")
         // the Pet widget's characters: a character's frame list and its PNG frames (read-only, <config dir>/pets); the
         // list of characters (/api/pets itself) stays local
         || (path.StartsWithSegments("/api/pets") && path != "/api/pets" && path != "/api/pets/")

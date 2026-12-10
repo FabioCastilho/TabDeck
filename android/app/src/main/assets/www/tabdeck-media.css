@@ -17,3 +17,62 @@
   filter: blur(6px) saturate(1.2);
 }
 body.e-ink .w-media.td-art-bg::before { display: none; }
+
+/* TabDeck: watch the PC's video on the tablet: the button shows while the PC plays a page with an address (tabdeck-media.js, TabletVideo.cs) */
+.w-media .td-tv {
+  display: none; position: absolute; right: 6px; bottom: 6px; z-index: 2;
+  width: 34px; height: 34px; padding: 6px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer;
+}
+.w-media .td-tv svg { width: 100%; height: 100%; display: block; }
+.w-media.td-v-can .td-tv { display: block; }
+.w-media.td-v-opening .td-tv { animation: td-tv-pulse 1s ease-in-out infinite; }
+@keyframes td-tv-pulse { 50% { opacity: .35; } }
+.td-v-toast {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 5; padding: 8px 10px; border-radius: 10px;
+  background: rgba(0, 0, 0, .8); color: #fff; font-size: 13px; text-align: center;
+}
+.w-media.td-v-on { position: relative; }
+.td-video {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 4;
+  background: #000; border-radius: inherit; overflow: hidden; color: #fff;
+}
+.td-video.td-v-full { position: fixed; z-index: 9999; border-radius: 0; }
+.td-video video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.td-v-load { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); text-align: center; font-size: 14px; opacity: .8; display: none; }
+.td-video.td-v-loading .td-v-load { display: block; }
+.td-v-top, .td-v-bottom {
+  position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.td-v-top { top: 0; background: linear-gradient(rgba(0, 0, 0, .7), transparent); }
+.td-v-bottom { bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); font-size: 12px; font-variant-numeric: tabular-nums; }
+.td-video.td-v-ui .td-v-top, .td-video.td-v-ui .td-v-bottom,
+.td-video.td-v-paused .td-v-top, .td-video.td-v-paused .td-v-bottom { opacity: 1; pointer-events: auto; }
+.td-v-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; }
+.td-video button { background: rgba(255, 255, 255, .15); color: #fff; border: 0; border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+.td-v-big { width: 40px; height: 34px; padding: 7px !important; }
+.td-v-big svg { width: 100%; height: 100%; display: block; }
+.td-v-play { width: 34px; height: 30px; padding: 0 !important; }
+.td-v-play::before { content: "❚❚"; font-size: 12px; }
+.td-video.td-v-paused .td-v-play::before { content: "▶"; font-size: 14px; }
+.td-v-bar { flex: 1; height: 18px; display: flex; align-items: center; cursor: pointer; }
+.td-v-bar::before { content: ""; }
+.td-v-bar { background: linear-gradient(rgba(255, 255, 255, .25), rgba(255, 255, 255, .25)) center / 100% 4px no-repeat; }
+.td-v-fill { height: 4px; background: #ff3355; border-radius: 2px; }
+.td-v-pc { white-space: nowrap; }
+
+/* the sound's volume (mpv on the PC) */
+.td-v-vol { width: 40px; height: 34px; padding: 6px !important; }
+.td-v-vol svg { width: 100%; height: 100%; display: block; }
+.td-v-vol .td-v-mute, .td-video.td-v-muted .td-v-vol .td-v-wave { display: none; }
+.td-video.td-v-muted .td-v-vol .td-v-mute { display: inline; }
+.td-v-volbox {
+  position: absolute; top: 50px; right: 10px; left: 10px; max-width: 360px; margin-left: auto; z-index: 1;
+  display: none; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: rgba(0, 0, 0, .75);
+}
+.td-video.td-v-ui.td-v-volopen .td-v-volbox, .td-video.td-v-paused.td-v-volopen .td-v-volbox { display: flex; }
+.td-v-volbox input { flex: 1; min-width: 0; height: 28px; accent-color: #ff3355; }
+.td-v-volnum { min-width: 2.5em; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
+/* dragging the volume or the time bar must not turn the page (main.js: swipeTurnsPage reads touch-action) */
+.td-v-volbox, .td-v-volbox input, .td-v-bar { touch-action: none; }

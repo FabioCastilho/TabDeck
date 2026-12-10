@@ -173,6 +173,7 @@ AddMonitor<BatteryMonitor>(builder.Services);
 AddMonitor<RuleEngine>(builder.Services);
 AddMonitor<ChargeGuard>(builder.Services);
 builder.Services.AddHostedService<TabletBatteryWatch>(); // TabDeck: warns when the panel drains while plugged in
+builder.Services.AddSingleton<TabletVideo>(); // TabDeck: the PC's video in the tablet's media card
 // the phone's microphone into a virtual cable (off by default)
 AddMonitor<PhoneMic>(builder.Services);
 builder.Services.AddHostedService<Tray>();
@@ -806,6 +807,7 @@ app.MapGet("/api/addons/{addon}/{file}", (string addon, string file, string? v, 
     var type = Path.GetExtension(file) switch { ".png" => "image/png", ".webp" => "image/webp", _ => "application/json" };
     return Results.File(path, type);
 });
+TabletVideo.Map(app); // TabDeck: watch the PC's video on the tablet (TabletVideo.cs)
 // Camera widget: the latest picture of the camera a widget shows, as a JPEG. Pulling a camera starts with these requests
 // and stops a few seconds after the last one; without a fresh picture the answer is a state, never an older picture.
 // "fresh" is read as text, not bound as a bool: a value the bool binder can't parse ("1") would answer 400 instead
