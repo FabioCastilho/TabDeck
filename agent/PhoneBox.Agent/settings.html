@@ -782,7 +782,11 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="row" style="margin-bottom:4px"><label class="switch"><input type="checkbox" data-bind="cameras.desktop" aria-labelledby="cameraDesktopLabel"><span></span></label> <span id="cameraDesktopLabel" data-i18n="s.camera.desktop">Show this computer’s screen in Camera widgets</span></div>
           <p class="hint" style="margin:0 0 8px" data-i18n="s.camera.desktopHint">Everything on the screen reaches the phone while a Camera widget shows it: messages, passwords, notifications. The panel marks it with a pulsing “Screen” sign. Sound stays on this computer.</p>
           <label class="check" style="margin-bottom:8px"><input type="checkbox" data-bind="cameras.desktopOverWifi"> <span data-i18n="s.camera.desktopWifi">Also to a phone over Wi-Fi (otherwise over USB only)</span></label>
-          <button class="btn sm" id="cameraAddScreen" data-i18n="s.camera.addScreen">＋ Add this computer’s screen</button>
+          <div class="row" style="gap:8px">
+            <button class="btn sm" id="cameraAddScreen" data-i18n="s.camera.addScreen">＋ Add this computer’s screen</button>
+            <button class="btn sm" id="cameraAddTab" data-i18n="s.camera.addTab">＋ Add a browser tab</button>
+          </div>
+          <p class="hint" style="margin:8px 0 0" data-i18n="s.camera.tabHint">A browser tab shows only the tab you pick, and it can stay behind other windows. A PhoneBox page sends its picture, so keep that page open in Chrome or Edge on this computer. The tab’s sound keeps playing here.</p>
         </div>
       </div>
 
@@ -1380,6 +1384,13 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         </div>
         <div class="row"><button class="btn primary" id="lanPair" data-i18n="s.wifi.pair">Pair a phone over Wi-Fi</button><button class="btn" id="lanRegen" data-i18n="s.wifi.newKey">New key (unpair phones)</button><span class="hint" id="lanStatus"></span></div>
       </div>
+      <div class="card" data-area="system">
+        <h3 data-i18n="s.localPort.title">Local port</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.localPort.lead">The address of this page and of the local API: 127.0.0.1 at this port, 8765 by default. Change it only if another program needs 8765. A new port applies after a restart: this page then opens at the new address and the installed AI agent hooks follow it. The GitHub Copilot CLI bridge does not: set its PHONEBOX_URL to the new address yourself. Spotify's redirect address contains the port: change it in your Spotify app too. Phones are not affected. A WSL distro that is not running keeps its hooks on the old port: start it, then restart the agent.</p>
+        <div class="grid2">
+          <div class="field"><label for="localPort" data-i18n="s.wifi.port">Port</label><input type="number" id="localPort" min="1024" max="65535" data-bind="port" data-type="int"></div>
+        </div>
+      </div>
       <div class="card" data-status="updates.auto" data-area="system">
         <h3 data-i18n="s.updates.title">Updates</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="updates.auto"><span></span></label> <span data-i18n="s.updates.auto">Install new releases automatically</span></div>
@@ -1475,11 +1486,13 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-tones.js"></script>
 <script src="../panel/locale-zz-appupdate.js"></script>
 <script src="../panel/locale-zz-microphone-mute.js"></script>
+<script src="../panel/locale-zz-discord-bar.js"></script>
 <script src="../panel/locale-zz-pet.js"></script>
 <script src="../panel/locale-zz-spotify.js"></script>
 <script src="../panel/locale-zz-phone-oled.js"></script>
 <script src="../panel/locale-zz-screen-camera.js"></script>
 <script src="../panel/locale-zz-customfont.js"></script>
+<script src="../panel/locale-zz-tab-camera.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
@@ -2294,6 +2307,15 @@ function sendPreview() {
     const shown = pagePics.get(page.id)?.shown;
     if (shown) page.pictureRev = shown; else delete page.pictureRev;
   }
+  // and each key's picture the same way (the agent adds iconRev and iconUpload for the phone): without them the
+  // preview's keys keep their emoji while the phone shows the picture. A key added since the last save has none yet.
+  // none yet, stale after an upload, or a failed one due for another try: the answer sends the preview again
+  if (deckUploadsRetry && Date.now() >= deckUploadsRetry) deckUploads = null;
+  if (!deckUploads) deckUploadsKnown();
+  for (const s of config.shortcuts || []) {
+    const pic = deckIcons?.get(s.id);
+    if (pic?.rev != null) { s.iconRev = pic.rev; s.iconUpload = pic.upload; }
+  }
   if (previewFrame && previewReady && stageMode === 'live')
     previewFrame.contentWindow.postMessage({ type: 'phonebox-preview', config, page: selPage }, location.origin);
   if (appearancePreviewFrame && appearancePreviewReady)
@@ -3042,7 +3064,7 @@ function optionField(w, o, onValChange) {
     case 'camera':
       return field(h('select', { onchange: (e) => set(o.key, e.target.value) }, h('option', { value: '' }, t('s.camera.pick')),
         ...(cfg.cameras?.sources || []).map((c) => h('option', { value: c.id, selected: c.id === v },
-          c.name || (c.kind === 'desktop' ? t('s.camera.screenName') : (c.url || '').replace(/\/\/[^/@]*@/, '//'))))));
+          c.name || (c.kind === 'desktop' ? t('s.camera.screenName') : c.kind === 'tab' ? t('s.camera.tabName') : (c.url || '').replace(/\/\/[^/@]*@/, '//'))))));
     case 'shortcut':
       return field(h('select', { onchange: (e) => set(o.key, e.target.value) }, h('option', { value: '' }, t('s.js.firstShortcut')),
         ...cfg.shortcuts.map((s) => h('option', { value: s.id, selected: s.id === v }, plain(`${s.icon} ${s.label}`) || s.id))),
@@ -4513,19 +4535,31 @@ function renderCameras() {
   cfg.cameras.sources ??= [];
   // this computer's screen (#1131) has no address: its row says what it is instead, and has no RTSP transport
   const screen = (c) => c.kind === 'desktop';
+  // a browser tab has no address either: its row opens the page that shares it (the camera must be saved first)
+  const tab = (c) => c.kind === 'tab';
   $('cameraList').replaceChildren(...cfg.cameras.sources.map((c, i) => h('div', { class: 'cal-row cam-row' },
-    h('input', { type: 'text', value: c.name || '', maxlength: '60', placeholder: screen(c) ? t('s.camera.screenName') : t('s.camera.name'), oninput: (e) => { c.name = e.target.value; changed(); } }),
+    h('input', { type: 'text', value: c.name || '', maxlength: '60', placeholder: screen(c) ? t('s.camera.screenName') : tab(c) ? t('s.camera.tabName') : t('s.camera.name'), oninput: (e) => { c.name = e.target.value; changed(); } }),
     screen(c) ? h('span', { class: 'cal-url hint' }, t('s.camera.screenName'))
+    : tab(c) ? h('span', { class: 'cal-url' }, h('button', { class: 'btn sm', onclick: () => window.PhoneBoxDemo
+      // the web demo has no agent to serve the share page
+      ? toast(t('s.camera.shareDemo'))
+      : window.open('/cast?id=' + encodeURIComponent(c.id), '_blank') }, t('s.camera.share')))
       : h('input', { type: 'text', class: 'cal-url', value: c.url || '', placeholder: 'rtsp://user:password@192.168.1.20:554/stream1', spellcheck: 'false', autocomplete: 'off',
         oninput: (e) => { c.url = e.target.value.trim(); changed(); } }),
     h('select', { title: 'Pictures a second', onchange: (e) => { c.fps = +e.target.value; changed(); } },
       ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => h('option', { value: n, selected: (c.fps || 5) === n }, tcv('{n} fps', { n })))),
-    screen(c) ? null : h('select', { title: 'RTSP transport', onchange: (e) => { c.transport = e.target.value; changed(); } },
+    screen(c) || tab(c) ? null : h('select', { title: 'RTSP transport', onchange: (e) => { c.transport = e.target.value; changed(); } },
       ...[['tcp', 'TCP'], ['udp', 'UDP']].map(([v, l]) => h('option', { value: v, selected: (c.transport || 'tcp') === v }, l))),
     h('button', { class: 'btn sm danger', onclick: () => { cfg.cameras.sources.splice(i, 1); renderCameras(); changed(); } }, t('s.js.remove')))));
   // there is one screen
   $('cameraAddScreen').disabled = cfg.cameras.sources.some(screen);
 }
+$('cameraAddTab').onclick = () => {
+  cfg.cameras ??= { ffmpeg: '', sources: [] };
+  cfg.cameras.sources ??= [];
+  cfg.cameras.sources.push({ id: cameraId(), kind: 'tab', name: '', url: '', transport: 'tcp', fps: 5 });
+  renderCameras(); changed();
+};
 $('cameraAddScreen').onclick = () => {
   cfg.cameras ??= { ffmpeg: '', sources: [] };
   cfg.cameras.sources ??= [];
@@ -4973,7 +5007,14 @@ const deckPics = new Map(); // id -> { url } once it arrived, absent while in fl
 // Which shortcuts have an upload, from the agent's own answer (/api/config's iconUpload, the fact the phone's own keys
 // read): a shortcut without one is not asked for at all, so the browser logs no 404 for it on every load, save, Revert
 // and Apply JSON. Kept with the pictures, and dropped with them when the settings are re-read.
-let deckUploads = null; // promise of a Map id -> bool; undefined when the agent could not say, and every card asks
+let deckUploads = null; // promise of a Map id -> { upload, rev }; undefined when the agent could not say, and every card asks
+// The same Map once it arrived, for the live preview, which is sent at once and cannot wait for it. Kept when the list
+// goes stale (an upload changed) until the next answer replaces it, so the preview's keys don't flash back to emoji.
+let deckIcons = null;
+// When a list the agent could not give (an error, a timeout) may be asked for again; 0 while the last one arrived. The
+// preview asks again only after this, so an agent that keeps failing is not asked on every edit.
+let deckUploadsRetry = 0;
+const DECK_UPLOADS_RETRY_MS = 10000;
 function forgetDeckPics() {
   for (const p of deckPics.values()) if (p.url) URL.revokeObjectURL(p.url);
   deckPics.clear();
@@ -4987,14 +5028,23 @@ function forgetDeckPic(id) {
 }
 /** The agent's shortcuts that have an upload, asked for once per settings read. */
 function deckUploadsKnown() {
-  deckUploads ??= fetch('/api/config')
+  if (deckUploads) return deckUploads;
+  deckUploadsRetry = 0;
+  deckUploads = fetch('/api/config')
     .then(async (res) => {
       if (!res.ok) return undefined;
       const j = await res.json().catch(() => null);
       const list = j?.config?.shortcuts;
-      return Array.isArray(list) ? new Map(list.map((x) => [x.id, x.iconUpload === true])) : undefined;
+      return Array.isArray(list) ? new Map(list.map((x) => [x.id, { upload: x.iconUpload === true, rev: x.iconRev ?? null }])) : undefined;
     })
     .catch(() => undefined);
+  const asked = deckUploads; // once per request: every card asks for the list
+  asked.then((icons) => {
+    if (deckUploads !== asked) return; // a newer answer is on its way
+    if (!icons) { deckUploadsRetry = Date.now() + DECK_UPLOADS_RETRY_MS; return; } // kept: the grid asks each card
+    deckIcons = icons;
+    queuePreview();
+  });
   return deckUploads;
 }
 /** Puts a card's uploaded picture in place, and the emoji back when the browser cannot decode what the agent sent: a
@@ -5029,7 +5079,7 @@ function paintDeckIcon(ki, s) {
   // the browser logs it, on every render. An agent that cannot say leaves the grid asking as it did before.
   deckUploadsKnown().then((uploads) => {
     if (deckPics.get(s.id) !== mine) return; // replaced or removed while this was in flight
-    if (uploads?.get(s.id) === false) { deckPics.set(s.id, { none: true }); return; }
+    if (uploads?.get(s.id)?.upload === false) { deckPics.set(s.id, { none: true }); return; }
     // upload=true: only a picture the user chose replaces the emoji here; a program's own icon never does
     return fetch(`/api/shortcuts/icon?id=${encodeURIComponent(s.id)}&upload=true`).then(async (res) => {
       if (deckPics.get(s.id) !== mine) return; // replaced or removed while this was in flight
@@ -6031,7 +6081,8 @@ async function loadInfo() {
     const lhmText = t(lhmKey);
     lhmStatus.dataset.i18n = lhmKey;
     if (lhmStatus.textContent !== lhmText) lhmStatus.textContent = lhmText;
-    $('cameraScreen').hidden = osName !== 'windows'; // ffmpeg's gdigrab: Windows only
+    $('cameraScreen').hidden = false;
+    $('cameraAddScreen').hidden = osName !== 'windows'; // ffmpeg's gdigrab: Windows only; a browser tab works everywhere
     if ($('phoneMicCard')) { $('phoneMicCard').hidden = osName !== 'windows'; if (osName === 'windows') renderPhoneMicState(); }
     $('deviceBatteriesCard').hidden = osName !== 'windows'; // the Corsair reader is Windows only
     $('computerTimeCard').hidden = osName !== 'windows'; // recording is Windows only for now
@@ -6074,7 +6125,7 @@ async function loadInfo() {
       : tc('No LAN or Tailscale address found');
     lanInfo = lan;
     renderLanStatus();
-    $('restartBtn').hidden = !lan.restartNeeded;
+    $('restartBtn').hidden = !lan.restartNeeded && !lan.localPortRestart;
     renderUpdate(await (await fetch('/api/update')).json());
     renderWebhooks(lan);
     const [claudeHook, codexHook, cursorHook, workbuddyHook, piHook, petHook] = await Promise.all([
@@ -6402,11 +6453,25 @@ $('lanRegen').onclick = () => {
 };
 $('restartBtn').onclick = async () => {
   if (!$('save').disabled) { toast(t('s.js.saveFirst'), true); return; }
+  // asked now: the status on the page can be from before the last save. Without an answer the agent is not restarted:
+  // the page would not know whether it comes back at another port, and would wait for it at the wrong address
+  let moved;
+  try {
+    const r = await fetch('/api/lan', { cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    moved = (await r.json()).localPortRestart;
+  } catch (_) { toast(t('s.js.couldNotRun'), true); return; }
   toast(t('s.js.restarting'));
   try { await fetch('/api/restart', { method: 'POST' }); } catch (_) {}
   const started = Date.now();
+  // a new local port: the agent comes back at another address, another origin, so only whether it answers is asked
+  // (the save refused a port another program held)
+  const next = moved ? `${location.protocol}//${location.hostname}:${moved}/` : null;
   const wait = async () => {
-    try { await fetch('/api/info', { cache: 'no-store' }); location.reload(); }
+    try {
+      if (next) { await fetch(next + 'api/info', { mode: 'no-cors', cache: 'no-store' }); location.href = next; }
+      else { await fetch('/api/info', { cache: 'no-store' }); location.reload(); }
+    }
     catch (_) { if (Date.now() - started < 30000) setTimeout(wait, 1000); else toast(t('s.js.agentGone'), true); }
   };
   setTimeout(wait, 1500);
